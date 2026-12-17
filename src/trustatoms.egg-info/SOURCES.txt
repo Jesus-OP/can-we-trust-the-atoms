@@ -1,0 +1,9 @@
+pyproject.toml
+src/trustatoms/__init__.py
+src/trustatoms/data.py
+src/trustatoms/finder.py
+src/trustatoms.egg-info/PKG-INFO
+src/trustatoms.egg-info/SOURCES.txt
+src/trustatoms.egg-info/dependency_links.txt
+src/trustatoms.egg-info/requires.txt
+src/trustatoms.egg-info/top_level.txt
