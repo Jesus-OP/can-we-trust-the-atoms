@@ -19,7 +19,7 @@ for row in t:
     m.update(zip(nums, map(float, row["values_block_0"])))
     meta["wei-" + m["key"]] = m
 print("metadata fields:", nums, strs)
-methods = ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused"]
+methods = ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused", "fstar-nn", "fused-nn"]
 per = {m: {r["image_id"]: r for r in csv.DictReader(open(ROOT / f"outputs/scores/wei-experimental-test/{m}/per_image.csv"))} for m in methods}
 key = next(k for k in strs if k.lower().startswith("material")) if any(k.lower().startswith("material") for k in strs) else "Type"
 by = collections.defaultdict(list)

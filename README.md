@@ -38,14 +38,17 @@
   (heatmap alone: 0.9955 / 0.276 px on synthetic test, 0.964 / 0.193 px experimental); the trust
   filter adds ~nothing to F1. The trust layer delivers the calibrated probabilities, image
   confidence (AURC), positional σ and invented/erased flags.
-* Honest limits: on Wei, the fused pipeline does **not** beat F\* in F1 (scale estimation fails on
+* Honest limits: on Wei, the frozen fused pipeline does **not** beat F\* in F1 (scale estimation fails on
   sublattice structures such as GaN dumbbells; 71 % of failures); 95 % σ-coverage drops to 0.80.
+  A post-hoc nearest-column scale estimator, designed without Wei data and run once, raises
+  fused to 0.802 (26 failures) but hurts some simple lattices (item 4 below).
 
 
 ## Post-hoc changes after an internal judge review (declared)
 
 The frozen numbers above remain the headline. After freezing we reviewed the project as a
-demanding judge would and changed three things; each is logged with before/after numbers.
+demanding judge would and changed three things, and later tried one targeted fix of the Wei
+scale estimation (item 4); each is logged with before/after numbers.
 
 1. **Ties in the image confidence.** The isotonic map from expected F1 to observed F1 is a step
    function: ~50 % of synthetic images shared the top value, so the official selective curve
@@ -73,6 +76,32 @@ demanding judge would and changed three things; each is logged with before/after
 3. **Attribution.** The detection gains over F\* come from the learned heatmap detector; the trust
    filter adds ~nothing to F1. README and summary now state this explicitly instead of letting
    the trust layer take credit for detector gains.
+
+4. **Wei scale estimation (nearest-column spacing).** The frozen transfer resampled each image
+   so that its *spectral unit-cell period* was 11 px; for lattices with a basis (dumbbells,
+   sublattices) that period is 2–3× the column spacing, so columns merged. The post-hoc estimator
+   (`scale.column_spacing_peaks`) runs the frozen F\* at native resolution (downsampling only if
+   the cell period exceeds 33 px) and takes the median nearest-neighbour distance of its strong
+   detections. It was developed and selected **without Wei data**, on a procedural benchmark
+   of square/hexagonal/rectangular/honeycomb/perovskite/dumbbell lattices
+   (`scripts/scale_benchmark.py`: correct scale in 79 % vs 61 % of images; dumbbells 80 % vs 38 %)
+   and the ParticleLocSeg validation split (99 % vs 93 %), frozen (`configs/scale_nn_frozen.json`)
+   and run **once** on Wei. The fix is test-informed (we knew dumbbell lattices failed), so it is
+   reported only as post hoc:
+
+   | Wei (94 images) | F1 | Matched error | Image failures | AURC | σ coverage 95 % |
+   |---|---|---|---|---|---|
+   | Trust-fused, frozen | 0.767 | 0.656 px | 31 | 0.149 | 0.80 |
+   | Trust-fused, NN scale | **0.802** | 0.628 px | **26** | **0.118** | 0.76 |
+   | F\*, frozen | 0.783 | 0.610 px | 31 | 0.177 | 0.91 |
+   | F\*, NN scale | 0.747 | 0.585 px | 31 | 0.145 | 0.90 |
+
+   Scale now consistent with the reference spacing in 78/94 images (was 65/94). Large gains on
+   GaN[110] dumbbells (0.22 → 0.76), GaAs[1-10] (0.42 → 0.72), Cr₂O₃[11-20] (0.00 → 0.48),
+   WS₂[0001] (0.31 → 0.49), SrTiO₃ (0.87 → 0.89); losses on Al₂O₃[1-100] (0.88 → 0.35),
+   4H-SiC (0.90 → 0.74), WS₂ monolayer (0.89 → 0.81) and Ru (0.88 → 0.83), where the estimator
+   now over-magnifies (detects sub-column structure or noise). The classical F\* gets worse
+   overall. Not a solved problem: a robust scale estimate for arbitrary crystals remains open.
 
 ## What we built
 
@@ -113,7 +142,8 @@ of the same model, empirically recalibrated.
      Wei benchmark (other magnifications, up to 1024 px). No parameter was tuned on Wei.
   3. The 10 experimental reference counts / NN spacings were printed once during data
      inspection (not used for any decision).
-  4. Post-hoc tie-break of the image confidence and new erased-flag audit fields (section above).
+  4. Post-hoc tie-break of the image confidence, new erased-flag audit fields and a post-hoc
+     Wei scale estimator (section above).
 * Units are pixels: ParticleLocSeg has no per-image calibration; synthetic scenes are procedural
   Gaussian lattices, not dose-calibrated simulations.
 

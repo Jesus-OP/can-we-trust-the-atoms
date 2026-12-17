@@ -79,7 +79,7 @@ https://github.com/Jesus-OP/can-we-trust-the-atoms
 
 * All 52 experimental "false positives" are edge-cut columns the references do not annotate
 * Elongated support columns raise the local χ² → flagged for review
-* Wei benchmark (post-freeze): trust-fused 0.767 vs F\* 0.783 — lattice-scale estimate fails on dumbbell sublattices
+* Wei (post-freeze): scale estimate failed on dumbbells (fused 0.767); post-hoc column-spacing fix, run once → 0.802, but some simple lattices get worse
 
 ---
 

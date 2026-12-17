@@ -18,3 +18,7 @@ Score with: `python -m atoms_challenge.cli evaluate --data data/prepared/<datase
 confidences and positions; only `image_confidence` ties are broken by the mean predicted
 positional σ (`scripts/posthoc_tiebreak.py`, rule chosen on validation after freezing). It changes
 selective (low-coverage) results only; see the README section "Post-hoc changes".
+
+**Post-hoc variant (declared, not the primary):** `wei-experimental-test__fused-nn.csv.gz` — Wei
+predictions with the post-hoc nearest-column scale estimator (`scale.column_spacing_peaks`,
+frozen in `configs/scale_nn_frozen.json`, single run). F1 0.802 vs 0.767 frozen.

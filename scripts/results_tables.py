@@ -91,10 +91,11 @@ def main():
         if rep is None:
             continue
         parts.append(f"## {title}\n")
-        parts.append("### Full coverage\n\n" + main_table(rep, MAIN + [m for m in ENH if m != "fstar"]) + "\n")
-        parts.append("### Selective (official coverage points; ranking by image_confidence)\n\n" + selective_table(rep, ["starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"]) + "\n")
-        parts.append("### Ranking quality\n\n" + aurc_table(rep, ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"]) + "\n")
-        parts.append("### Trust audit (raw-evidence flags)\n\n" + audit_table(rep, ["fstar", "heatmap", "fused"] + ENH[1:]) + "\n")
+        extra = ["fstar-nn", "heatmap-nn", "fused-nn"] if ds.startswith("wei") else []
+        parts.append("### Full coverage\n\n" + main_table(rep, MAIN + [m for m in ENH if m != "fstar"] + extra) + "\n")
+        parts.append("### Selective (official coverage points; ranking by image_confidence)\n\n" + selective_table(rep, ["starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"] + extra) + "\n")
+        parts.append("### Ranking quality\n\n" + aurc_table(rep, ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"] + extra) + "\n")
+        parts.append("### Trust audit (raw-evidence flags)\n\n" + audit_table(rep, ["fstar", "heatmap", "fused"] + ENH[1:] + extra) + "\n")
         if ds.startswith("ladder") or ds.startswith("experimental-dose"):
             parts.append("### Per noise / dose level\n\n" + per_noise_table(rep, [m for m in ["starter-gaussian", "fstar", "enh-nlm", "enh-unet_denoise", "enh-nlm_sigma1", "heatmap", "fused"] if m in rep]) + "\n")
     ph = SC / "experimental-test" / "posthoc_border3.json"
@@ -108,9 +109,11 @@ def main():
     st = SC / "wei-experimental-test" / "strata.json"
     if st.exists():
         d = json.loads(st.read_text(encoding="utf-8"))
-        rows = ["| Material / orientation | Images | Groups | Starter raw | Starter Gaussian | F* | Heatmap | Fused |", "|---|---|---|---|---|---|---|---|"]
+        cols = [m for m in ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused", "fstar-nn", "fused-nn"]
+                if all(m in r for r in d["strata"].values())]
+        rows = ["| Material / orientation | Images | Groups | " + " | ".join(lab(m) for m in cols) + " |", "|---|---|---|" + "---|" * len(cols)]
         for mat, r in d["strata"].items():
-            rows.append(f"| {mat} | {r['n_images']} | {r['n_groups']} | " + " | ".join(f"{r[m]['f1']:.3f}" for m in ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused"]) + " |")
+            rows.append(f"| {mat} | {r['n_images']} | {r['n_groups']} | " + " | ".join(f"{r[m]['f1']:.3f}" for m in cols) + " |")
         parts.append("## Wei transfer stratified by material (F1)\n\n" + "\n".join(rows) + "\n")
     sd = SC / "wei-experimental-test" / "scale_diagnostic.json"
     if sd.exists():
@@ -118,6 +121,13 @@ def main():
         parts.append(f"## Wei POST-HOC scale diagnostic\n\nLabel-free period estimate consistent with reference NN spacing (ratio 0.75–1.35) "
                      f"in {d['n_scale_consistent']}/{d['n']} images; mean image F1 (fused) {d['mean_f1_scale_consistent']:.3f} when consistent vs "
                      f"{d['mean_f1_scale_inconsistent']:.3f} when not; {100 * d['frac_failures_explained']:.0f} % of failures have an inconsistent scale.\n")
+    sd = SC / "wei-experimental-test" / "scale_diagnostic_nn.json"
+    if sd.exists():
+        d = json.loads(sd.read_text())["summary"]
+        parts.append(f"## Wei POST-HOC nearest-column scale estimator (scale.column_spacing_peaks; frozen in configs/scale_nn_frozen.json, one run)\n\n"
+                     f"Estimate consistent with reference NN spacing in {d['n_scale_consistent']}/{d['n']} images; mean image F1 (fused-nn) "
+                     f"{d['mean_f1_scale_consistent']:.3f} when consistent vs {d['mean_f1_scale_inconsistent']:.3f} when not; "
+                     f"{100 * d['frac_failures_explained']:.0f} % of remaining failures have an inconsistent scale.\n")
     (ROOT / "outputs" / "RESULTS.md").write_text("\n".join(parts), encoding="utf-8")
     print("wrote outputs/RESULTS.md")
 

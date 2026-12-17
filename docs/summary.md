@@ -99,7 +99,10 @@ once. CIs resample base scenes. Post-freeze analyses are labelled as such.
 * **Transfer limits (Wei).** Gains are large on most materials (e.g. SiC, Al₂O₃, Ru, GZO, NiMgO,
   SrTiO₃) but GaN[110] dumbbells, WS₂[0001] and Cr₂O₃[11-20] fail. In 71 % of failed images the
   label-free scale estimate disagrees with the reference spacing (sub-lattice or dumbbell periods);
-  the U-Net transfers worse than the physics-based F\* there, and σ coverage degrades (95 % → 80 %).
+  the U-Net transfers worse than the physics-based F\* there, and σ coverage degrades (95 % → 80 %). *Post hoc*, a nearest-column scale
+  estimator built on our own procedural lattices (not on Wei) and run once raises fused to F1 0.802
+  (failures 31 → 26; GaN dumbbells 0.22 → 0.76) but over-magnifies some simple lattices
+  (Al₂O₃ 0.88 → 0.35): robust scale estimation remains open.
 * Scores measure agreement with references — procedural Gaussian lattices and approximate manual
   annotations — not physical accuracy in pm. Ten experimental images of similar particles are a
   transfer demonstration, not a robustness guarantee.

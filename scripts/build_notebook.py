@@ -195,6 +195,17 @@ for m in ["fused", "heatmap", "fstar", "enh-tv", "enh-nlm_sigma1", "enh-unet_den
     a = rep.get(m, {}).get("audit", {})
     print(f"{m:18s} erased flags/image {a.get('erased_flags_per_image')}  precision {a.get('erased_flag_precision')}  recall {a.get('erased_flag_recall')}")""")
 
+md("""**3. Post-hoc Wei scale estimator.** Nearest-column spacing from the frozen F\\*'s strong
+detections at native resolution (`scale.column_spacing_peaks`), developed on a procedural lattice
+benchmark and ParticleLocSeg validation only (`scripts/scale_benchmark.py`), frozen in
+`configs/scale_nn_frozen.json`, run once on Wei.""")
+code("""bench = json.loads((ROOT / "outputs/scale_benchmark.json").read_text())
+print("procedural benchmark, fraction with correct scale:", {k: (round(v["period"]["frac_ok"], 2), round(v["peaks"]["frac_ok"], 2)) for k, v in bench["procedural"].items()})
+rep = json.loads((ROOT / "outputs/scores/wei-experimental-test/report.json").read_text())
+for m in ["fstar", "fstar-nn", "heatmap", "heatmap-nn", "fused", "fused-nn"]:
+    a = rep[m]["all_images"]
+    print(f"{m:12s} F1 {a['f1']:.4f}  err {a['mean_error_px']:.3f}  failures {rep[m]['n_failures']}  AURC {rep[m]['aurc']:.4f}")""")
+
 md("""## 7. Recompute everything (optional)""")
 code("""if RUN_FULL:
     py = sys.executable
