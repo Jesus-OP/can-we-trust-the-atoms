@@ -1,0 +1,16 @@
+# private working notes
+CLAUDE.md
+BITACORA.md
+# external sources (challenge repo, starter clone) and data
+external/
+data/raw/
+data/prepared/
+*.pkl
+*.h5
+# large/generated
+outputs/**/predictions_full*.csv
+checkpoints/*.pt
+*.log
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
