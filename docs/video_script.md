@@ -5,7 +5,7 @@
 The voice-over is generated with a text-to-speech voice (ElevenLabs). The narration text, one
 section per slide, lives in `docs/narration.md`. It is written for TTS: numbers appear the way
 they should be read, and there are no symbols such as "%" or "→". The video is assembled
-automatically from the slides (`docs/slides.md`) and the audio by `scripts/build_video.py`, with
+automatically from the slides (`docs/slides/deck.pptx`, built by `docs/slides/build_deck.js` and exported to `docs/slides/slide_NN.png`) and the audio by `scripts/build_video.py`, with
 exactly 1 s of silence between slides. Numbers match `outputs/RESULTS.md` (frozen method,
 official scorer).
 

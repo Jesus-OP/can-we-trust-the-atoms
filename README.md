@@ -12,7 +12,7 @@
 **Executable deliverable:** [`notebooks/trustworthy_atoms.ipynb`](notebooks/trustworthy_atoms.ipynb) ·
 **Two-page summary:** [`docs/summary.pdf`](docs/summary.pdf) ([source](docs/summary.md)) ·
 **All numbers:** [`outputs/RESULTS.md`](outputs/RESULTS.md) ·
-**Video:** [`docs/video_script.md`](docs/video_script.md), [`docs/slides.pdf`](docs/slides.pdf)
+**Video:** [`docs/video_script.md`](docs/video_script.md), [`docs/slides.pdf`](docs/slides.pdf) (deck: [`docs/slides/deck.pptx`](docs/slides/deck.pptx))
 
 ## Headline results (official scorer, frozen method)
 

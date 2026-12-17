@@ -150,22 +150,10 @@ def write_wav(path, x):
 
 
 def render_slides(out_dir):
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    import render_slides as rs
-
-    slides = rs.parse((ROOT / "docs" / "slides.md").read_text(encoding="utf-8"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    paths = []
-    for i, sl in enumerate(slides, 1):
-        fig = rs.draw(sl, i, len(slides))
-        p = out_dir / f"slide_{i:02d}.png"
-        fig.savefig(p, dpi=144)  # 13.333 x 7.5 in -> 1920 x 1080 px
-        plt.close(fig)
-        paths.append(p)
+    """Slide images exported from the PowerPoint deck (docs/slides/deck.pptx, built by docs/slides/build_deck.js)."""
+    paths = sorted((ROOT / "docs" / "slides").glob("slide_*.png"))
+    if not paths:
+        sys.exit("no docs/slides/slide_NN.png: export docs/slides/deck.pptx to 1920x1080 PNG first")
     return paths
 
 
@@ -197,7 +185,7 @@ def main():
         x = decode(args.audio)
         cuts = [int(c * SR) for c in align_cuts(x, args.audio, args.whisper_model)]
         if len(cuts) != n - 1:
-            sys.exit(f"narration has {len(cuts) + 1} slides but slides.md has {n}")
+            sys.exit(f"narration has {len(cuts) + 1} slides but the deck has {n}")
         clips = [trim(c) for c in np.split(x, cuts)]
         audio, switch = assemble(clips, args.gap)
     else:
