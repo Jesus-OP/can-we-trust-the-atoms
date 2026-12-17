@@ -16,6 +16,7 @@
 | F* + TV | 0.9643 [0.9592, 0.9693] | 0.9888 | 0.9411 | 0.433 [0.423, 0.444] | 3180 | 17540 | 116/4848 |
 | F* + wavelet | 0.9589 [0.9544, 0.9636] | 0.9753 | 0.9431 | 0.404 [0.397, 0.411] | 7110 | 16943 | 218/4848 |
 | F* + NLM | 0.9784 [0.9757, 0.9810] | 0.9874 | 0.9696 | 0.390 [0.383, 0.396] | 3694 | 9043 | 49/4848 |
+| F* + BM3D | 0.9806 [0.9780, 0.9831] | 0.9874 | 0.9739 | 0.376 [0.369, 0.383] | 3694 | 7776 | 44/4848 |
 | F* + U-Net denoiser | 0.9825 [0.9789, 0.9859] | 0.9915 | 0.9737 | 0.327 [0.320, 0.334] | 2474 | 7832 | 54/4848 |
 | F* + NLM (σ=1, misspecified) | 0.7514 [0.7411, 0.7626] | 0.8474 | 0.6750 | 0.565 [0.559, 0.572] | 36202 | 96774 | 1814/4848 |
 | F* + wavelet (σ=1, misspecified) | 0.8218 [0.8111, 0.8324] | 0.8778 | 0.7725 | 0.560 [0.553, 0.568] | 32030 | 67751 | 1287/4848 |
@@ -40,6 +41,10 @@
 | Trust-fused (ours) | 0.50 | 0.0000 | 0.5000 | 1.0000 | 0.209 |
 | Trust-fused (ours) | 0.75 | 0.0000 | 0.7500 | 0.9999 | 0.237 |
 | Trust-fused (ours) | 1.00 | 0.0047 | 0.9953 | 0.9956 | 0.275 |
+| Trust-fused, post-hoc tie-break | 0.25 | 0.0000 | 0.2500 | 1.0000 | 0.164 |
+| Trust-fused, post-hoc tie-break | 0.50 | 0.0000 | 0.5000 | 1.0000 | 0.204 |
+| Trust-fused, post-hoc tie-break | 0.75 | 0.0000 | 0.7500 | 0.9999 | 0.235 |
+| Trust-fused, post-hoc tie-break | 1.00 | 0.0047 | 0.9953 | 0.9956 | 0.275 |
 
 ### Ranking quality
 
@@ -50,22 +55,24 @@
 | F* (raw) | 0.00553 | 0.00290 | excess 0.00263 |
 | U-Net heatmap | 0.00029 | 0.00011 | excess 0.00018 |
 | Trust-fused (ours) | 0.00023 | 0.00010 | excess 0.00013 |
+| Trust-fused, post-hoc tie-break | 0.00022 | 0.00010 | excess 0.00012 |
 
 ### Trust audit (raw-evidence flags)
 
-| Method | Reported FP | Invented-column AUROC | Erased flags | Erased-flag precision | σ coverage 68 % / 95 % |
-|---|---|---|---|---|---|
-| F* (raw) | 4199 | 0.986 | 523 | 0.700 | 0.734 / 0.932 |
-| U-Net heatmap | 962 | 0.986 | 1081 | 0.149 | 0.706 / 0.949 |
-| Trust-fused (ours) | 706 | 0.977 | 1072 | 0.146 | 0.706 / 0.949 |
-| F* + Gaussian | 4966 | 0.989 | 3969 | 0.861 | 0.714 / 0.914 |
-| F* + median | 4241 | 0.984 | 4938 | 0.808 | 0.700 / 0.913 |
-| F* + TV | 3180 | 0.977 | 10276 | 0.927 | 0.667 / 0.879 |
-| F* + wavelet | 7110 | 0.989 | 9639 | 0.854 | 0.704 / 0.916 |
-| F* + NLM | 3694 | 0.985 | 2035 | 0.772 | 0.725 / 0.927 |
-| F* + U-Net denoiser | 2474 | 0.985 | 2458 | 0.783 | 0.822 / 0.949 |
-| F* + NLM (σ=1, misspecified) | 36202 | 0.997 | 89116 | 0.969 | 0.355 / 0.654 |
-| F* + wavelet (σ=1, misspecified) | 32030 | 0.993 | 59996 | 0.942 | 0.455 / 0.722 |
+| Method | Reported FP | Invented-column AUROC | Erased flags (per image) | Erased-flag precision | Erased-flag recall of missed columns | σ coverage 68 % / 95 % |
+|---|---|---|---|---|---|---|
+| F* (raw) | 4199 | 0.986 | 523 (0.11) | 0.700 | 0.049 | 0.734 / 0.932 |
+| U-Net heatmap | 962 | 0.986 | 1081 (0.22) | 0.149 | 0.095 | 0.706 / 0.949 |
+| Trust-fused (ours) | 706 | 0.977 | 1072 (0.22) | 0.146 | 0.083 | 0.706 / 0.949 |
+| F* + Gaussian | 4966 | 0.989 | 3969 (n/a) | 0.861 | n/a | 0.714 / 0.914 |
+| F* + median | 4241 | 0.984 | 4938 (n/a) | 0.808 | n/a | 0.700 / 0.913 |
+| F* + TV | 3180 | 0.977 | 10276 (2.12) | 0.927 | 0.543 | 0.667 / 0.879 |
+| F* + wavelet | 7110 | 0.989 | 9639 (n/a) | 0.854 | n/a | 0.704 / 0.916 |
+| F* + NLM | 3694 | 0.985 | 2035 (n/a) | 0.772 | n/a | 0.725 / 0.927 |
+| F* + BM3D | 3694 | 0.986 | 969 (0.20) | 0.666 | 0.083 | 0.747 / 0.935 |
+| F* + U-Net denoiser | 2474 | 0.985 | 2458 (0.51) | 0.783 | 0.246 | 0.822 / 0.949 |
+| F* + NLM (σ=1, misspecified) | 36202 | 0.997 | 89116 (18.38) | 0.969 | 0.892 | 0.355 / 0.654 |
+| F* + wavelet (σ=1, misspecified) | 32030 | 0.993 | 59996 (12.38) | 0.942 | 0.834 | 0.455 / 0.722 |
 
 ### Per noise / dose level
 
@@ -127,6 +134,10 @@
 | Trust-fused (ours) | 0.50 | 0.0000 | 0.5000 | 0.9699 | 0.196 |
 | Trust-fused (ours) | 0.80 | 0.0000 | 0.8000 | 0.9683 | 0.190 |
 | Trust-fused (ours) | 1.00 | 0.0000 | 1.0000 | 0.9629 | 0.192 |
+| Trust-fused, post-hoc tie-break | 0.30 | 0.0000 | 0.3000 | 0.9677 | 0.186 |
+| Trust-fused, post-hoc tie-break | 0.50 | 0.0000 | 0.5000 | 0.9711 | 0.196 |
+| Trust-fused, post-hoc tie-break | 0.80 | 0.0000 | 0.8000 | 0.9683 | 0.190 |
+| Trust-fused, post-hoc tie-break | 1.00 | 0.0000 | 1.0000 | 0.9629 | 0.192 |
 
 ### Ranking quality
 
@@ -137,23 +148,24 @@
 | F* (raw) | 0.04789 | 0.03363 | excess 0.01425 |
 | U-Net heatmap | 0.03420 | 0.02397 | excess 0.01024 |
 | Trust-fused (ours) | 0.02936 | 0.02507 | excess 0.00429 |
+| Trust-fused, post-hoc tie-break | 0.02975 | 0.02507 | excess 0.00468 |
 
 ### Trust audit (raw-evidence flags)
 
-| Method | Reported FP | Invented-column AUROC | Erased flags | Erased-flag precision | σ coverage 68 % / 95 % |
-|---|---|---|---|---|---|
-| F* (raw) | 58 | 0.707 | 3 | 1.000 | 0.791 / 0.935 |
-| U-Net heatmap | 51 | 0.623 | 4 | 0.000 | 0.766 / 0.939 |
-| Trust-fused (ours) | 52 | 0.721 | 4 | 0.250 | 0.766 / 0.939 |
-| F* + Gaussian | 55 | 0.741 | 6 | 0.500 | 0.749 / 0.899 |
-| F* + median | 55 | 0.722 | 5 | 0.600 | 0.767 / 0.911 |
-| F* + TV | 51 | 0.722 | 74 | 0.905 | 0.675 / 0.817 |
-| F* + wavelet | 58 | 0.707 | 3 | 1.000 | 0.790 / 0.935 |
-| F* + NLM | 58 | 0.707 | 3 | 1.000 | 0.791 / 0.935 |
-| F* + BM3D | 58 | 0.707 | 3 | 1.000 | 0.793 / 0.935 |
-| F* + U-Net denoiser | 48 | 0.735 | 16 | 0.562 | 0.835 / 0.941 |
-| F* + NLM (σ=1, misspecified) | 48 | 0.718 | 108 | 0.907 | 0.542 / 0.808 |
-| F* + wavelet (σ=1, misspecified) | 55 | 0.772 | 15 | 0.600 | 0.684 / 0.861 |
+| Method | Reported FP | Invented-column AUROC | Erased flags (per image) | Erased-flag precision | Erased-flag recall of missed columns | σ coverage 68 % / 95 % |
+|---|---|---|---|---|---|---|
+| F* (raw) | 58 | 0.707 | 3 (0.30) | 1.000 | 0.429 | 0.791 / 0.935 |
+| U-Net heatmap | 51 | 0.623 | 4 (0.40) | 0.000 | 0.000 | 0.766 / 0.939 |
+| Trust-fused (ours) | 52 | 0.721 | 4 (0.40) | 0.250 | 0.500 | 0.766 / 0.939 |
+| F* + Gaussian | 55 | 0.741 | 6 (n/a) | 0.500 | n/a | 0.749 / 0.899 |
+| F* + median | 55 | 0.722 | 5 (n/a) | 0.600 | n/a | 0.767 / 0.911 |
+| F* + TV | 51 | 0.722 | 74 (7.40) | 0.905 | 0.905 | 0.675 / 0.817 |
+| F* + wavelet | 58 | 0.707 | 3 (n/a) | 1.000 | n/a | 0.790 / 0.935 |
+| F* + NLM | 58 | 0.707 | 3 (n/a) | 1.000 | n/a | 0.791 / 0.935 |
+| F* + BM3D | 58 | 0.707 | 3 (n/a) | 1.000 | n/a | 0.793 / 0.935 |
+| F* + U-Net denoiser | 48 | 0.735 | 16 (1.60) | 0.562 | 0.750 | 0.835 / 0.941 |
+| F* + NLM (σ=1, misspecified) | 48 | 0.718 | 108 (10.80) | 0.907 | 0.961 | 0.542 / 0.808 |
+| F* + wavelet (σ=1, misspecified) | 55 | 0.772 | 15 (n/a) | 0.600 | n/a | 0.684 / 0.861 |
 
 ## Experimental dose ladder (10 images × 6 binomially thinned doses) — post-freeze stress test
 
@@ -190,6 +202,10 @@
 | Trust-fused (ours) | 0.50 | 0.0000 | 0.5000 | 0.9459 | 0.335 |
 | Trust-fused (ours) | 0.75 | 0.2000 | 0.6000 | 0.8934 | 0.444 |
 | Trust-fused (ours) | 1.00 | 0.4000 | 0.6000 | 0.7843 | 0.474 |
+| Trust-fused, post-hoc tie-break | 0.25 | 0.0000 | 0.2500 | 0.9623 | 0.227 |
+| Trust-fused, post-hoc tie-break | 0.50 | 0.0000 | 0.5000 | 0.9485 | 0.339 |
+| Trust-fused, post-hoc tie-break | 0.75 | 0.2000 | 0.6000 | 0.8934 | 0.444 |
+| Trust-fused, post-hoc tie-break | 1.00 | 0.4000 | 0.6000 | 0.7843 | 0.474 |
 
 ### Ranking quality
 
@@ -200,17 +216,18 @@
 | F* (raw) | 0.21457 | 0.20752 | excess 0.00705 |
 | U-Net heatmap | 0.08932 | 0.08198 | excess 0.00734 |
 | Trust-fused (ours) | 0.08892 | 0.08446 | excess 0.00446 |
+| Trust-fused, post-hoc tie-break | 0.08865 | 0.08446 | excess 0.00419 |
 
 ### Trust audit (raw-evidence flags)
 
-| Method | Reported FP | Invented-column AUROC | Erased flags | Erased-flag precision | σ coverage 68 % / 95 % |
-|---|---|---|---|---|---|
-| F* (raw) | 3139 | 0.906 | 796 | 0.043 | 0.723 / 0.955 |
-| U-Net heatmap | 267 | 0.670 | 2788 | 0.119 | 0.691 / 0.925 |
-| Trust-fused (ours) | 257 | 0.733 | 2774 | 0.121 | 0.687 / 0.923 |
-| F* + NLM | 1898 | 0.923 | 2553 | 0.203 | 0.656 / 0.914 |
-| F* + U-Net denoiser | 3614 | 0.893 | 808 | 0.048 | 0.837 / 0.978 |
-| F* + NLM (σ=1, misspecified) | 2435 | 0.974 | 4324 | 0.387 | 0.473 / 0.784 |
+| Method | Reported FP | Invented-column AUROC | Erased flags (per image) | Erased-flag precision | Erased-flag recall of missed columns | σ coverage 68 % / 95 % |
+|---|---|---|---|---|---|---|
+| F* (raw) | 3139 | 0.906 | 796 (n/a) | 0.043 | n/a | 0.723 / 0.955 |
+| U-Net heatmap | 267 | 0.670 | 2788 (n/a) | 0.119 | n/a | 0.691 / 0.925 |
+| Trust-fused (ours) | 257 | 0.733 | 2774 (n/a) | 0.121 | n/a | 0.687 / 0.923 |
+| F* + NLM | 1898 | 0.923 | 2553 (n/a) | 0.203 | n/a | 0.656 / 0.914 |
+| F* + U-Net denoiser | 3614 | 0.893 | 808 (n/a) | 0.048 | n/a | 0.837 / 0.978 |
+| F* + NLM (σ=1, misspecified) | 2435 | 0.974 | 4324 (n/a) | 0.387 | n/a | 0.473 / 0.784 |
 
 ### Per noise / dose level
 
@@ -263,6 +280,10 @@
 | Trust-fused (ours) | 0.50 | 0.2128 | 0.3936 | 0.9074 | 0.622 |
 | Trust-fused (ours) | 0.76 | 0.2113 | 0.5957 | 0.9022 | 0.612 |
 | Trust-fused (ours) | 1.00 | 0.3298 | 0.6702 | 0.7667 | 0.656 |
+| Trust-fused, post-hoc tie-break | 0.26 | 0.2500 | 0.1915 | 0.9066 | 0.506 |
+| Trust-fused, post-hoc tie-break | 0.50 | 0.2128 | 0.3936 | 0.9070 | 0.597 |
+| Trust-fused, post-hoc tie-break | 0.76 | 0.2113 | 0.5957 | 0.9022 | 0.612 |
+| Trust-fused, post-hoc tie-break | 1.00 | 0.3298 | 0.6702 | 0.7667 | 0.656 |
 
 ### Ranking quality
 
@@ -273,14 +294,15 @@
 | F* (raw) | 0.17703 | 0.08439 | excess 0.09265 |
 | U-Net heatmap | 0.17914 | 0.07961 | excess 0.09953 |
 | Trust-fused (ours) | 0.14924 | 0.07826 | excess 0.07098 |
+| Trust-fused, post-hoc tie-break | 0.14826 | 0.07826 | excess 0.07000 |
 
 ### Trust audit (raw-evidence flags)
 
-| Method | Reported FP | Invented-column AUROC | Erased flags | Erased-flag precision | σ coverage 68 % / 95 % |
-|---|---|---|---|---|---|
-| F* (raw) | 16317 | 0.759 | 380 | 0.984 | 0.769 / 0.911 |
-| U-Net heatmap | 19174 | 0.734 | 1962 | 0.416 | 0.609 / 0.805 |
-| Trust-fused (ours) | 17919 | 0.729 | 2164 | 0.385 | 0.607 / 0.804 |
+| Method | Reported FP | Invented-column AUROC | Erased flags (per image) | Erased-flag precision | Erased-flag recall of missed columns | σ coverage 68 % / 95 % |
+|---|---|---|---|---|---|---|
+| F* (raw) | 16317 | 0.759 | 380 (n/a) | 0.984 | n/a | 0.769 / 0.911 |
+| U-Net heatmap | 19174 | 0.734 | 1962 (n/a) | 0.416 | n/a | 0.609 / 0.805 |
+| Trust-fused (ours) | 17919 | 0.729 | 2164 (n/a) | 0.385 | n/a | 0.607 / 0.804 |
 
 ## POST-HOC: experimental, 3 px image border excluded (predictions and references)
 

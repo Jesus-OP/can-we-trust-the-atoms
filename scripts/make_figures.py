@@ -91,7 +91,7 @@ def fig_audit(ds="ladder-all-test"):
     r = report(ds)
     fig, axes = plt.subplots(1, 3, figsize=(13, 4))
     # (a) invented-column detection AUROC per enhancer, agnostic model
-    ms = [m for m in r if "audit" in r[m] and "invented_auroc" in r[m]["audit"] and m != "fused"]
+    ms = [m for m in r if "audit" in r[m] and "invented_auroc" in r[m]["audit"] and m != "fused" and not m.endswith("-tb")]
     ms = sorted(ms, key=lambda m: r[m]["audit"]["invented_auroc"])
     y = np.arange(len(ms))
     ax = axes[0]

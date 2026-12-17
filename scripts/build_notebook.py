@@ -164,7 +164,7 @@ display(Markdown("### Wei benchmark (94 images / 64 groups)"))
 rep_wei = table("wei-experimental-test", ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused"])
 sd = ROOT / "outputs/scores/wei-experimental-test/scale_diagnostic.json"
 if sd.exists():
-    print(json.dumps(json.loads(sd.read_text()), indent=1)[:1500])""")
+    print("scale diagnostic (post hoc):", json.loads(sd.read_text())["summary"])""")
 md("""On Wei, the trust layer is **not** better than F\\* in F1: the scale estimate locks onto the
 wrong period for sublattice structures (GaN dumbbells, WS2, Cr2O3), which explains most failures,
 and 95 % σ-coverage drops to 0.80. The image confidence still ranks failures better (lower AURC).""")

@@ -26,6 +26,7 @@ METHOD_LABEL = {
     "fstar": "F* (raw)",
     "heatmap": "U-Net heatmap",
     "fused": "Trust-fused (ours)",
+    "fused-tb": "Trust-fused, post-hoc tie-break",
     "enh-gaussian": "F* + Gaussian",
     "enh-median": "F* + median",
     "enh-nlm": "F* + NLM",

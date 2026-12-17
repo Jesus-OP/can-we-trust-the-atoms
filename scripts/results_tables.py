@@ -54,20 +54,18 @@ def aurc_table(rep, methods):
 
 
 def audit_table(rep, methods):
-    out = ["| Method | Reported FP | Invented-column AUROC | Erased flags | Erased-flag precision | σ coverage 68 % / 95 % |",
-           "|---|---|---|---|---|---|"]
+    out = ["| Method | Reported FP | Invented-column AUROC | Erased flags (per image) | Erased-flag precision | "
+           "Erased-flag recall of missed columns | σ coverage 68 % / 95 % |",
+           "|---|---|---|---|---|---|---|"]
+    f = lambda v, d=3: "n/a" if v is None else f"{v:.{d}f}"
     for m in methods:
         a = rep.get(m, {}).get("audit")
         if not a:
             continue
         cv = a.get("sigma_coverage", {})
-        auc = a.get("invented_auroc")
-        ep = a.get("erased_flag_precision")
-        out.append(f"| {lab(m)} | {a['n_false_positive']} | {auc:.3f} | {a['erased_flags']} | "
-                   f"{'n/a' if ep is None else f'{ep:.3f}'} | {cv.get('0.68', float('nan')):.3f} / {cv.get('0.95', float('nan')):.3f} |"
-                   if auc is not None else
-                   f"| {lab(m)} | {a['n_false_positive']} | n/a | {a['erased_flags']} | {'n/a' if ep is None else f'{ep:.3f}'} | "
-                   f"{cv.get('0.68', float('nan')):.3f} / {cv.get('0.95', float('nan')):.3f} |")
+        out.append(f"| {lab(m)} | {a['n_false_positive']} | {f(a.get('invented_auroc'))} | {a['erased_flags']} "
+                   f"({f(a.get('erased_flags_per_image'), 2)}) | {f(a.get('erased_flag_precision'))} | "
+                   f"{f(a.get('erased_flag_recall'))} | {cv.get('0.68', float('nan')):.3f} / {cv.get('0.95', float('nan')):.3f} |")
     return "\n".join(out)
 
 
@@ -94,8 +92,8 @@ def main():
             continue
         parts.append(f"## {title}\n")
         parts.append("### Full coverage\n\n" + main_table(rep, MAIN + [m for m in ENH if m != "fstar"]) + "\n")
-        parts.append("### Selective (official coverage points; ranking by image_confidence)\n\n" + selective_table(rep, ["starter-gaussian", "fstar", "heatmap", "fused"]) + "\n")
-        parts.append("### Ranking quality\n\n" + aurc_table(rep, ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused"]) + "\n")
+        parts.append("### Selective (official coverage points; ranking by image_confidence)\n\n" + selective_table(rep, ["starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"]) + "\n")
+        parts.append("### Ranking quality\n\n" + aurc_table(rep, ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"]) + "\n")
         parts.append("### Trust audit (raw-evidence flags)\n\n" + audit_table(rep, ["fstar", "heatmap", "fused"] + ENH[1:]) + "\n")
         if ds.startswith("ladder") or ds.startswith("experimental-dose"):
             parts.append("### Per noise / dose level\n\n" + per_noise_table(rep, [m for m in ["starter-gaussian", "fstar", "enh-nlm", "enh-unet_denoise", "enh-nlm_sigma1", "heatmap", "fused"] if m in rep]) + "\n")

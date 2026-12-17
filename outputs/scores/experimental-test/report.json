@@ -1621,6 +1621,9 @@
    "unsupported_flag_recall": 0.0625,
    "erased_flags": 108,
    "erased_flag_precision": 0.9074074074074074,
+   "erased_flag_recall": 0.9607843137254902,
+   "erased_flags_per_image": 10.8,
+   "n_missed_columns": 102,
    "sigma_coverage": {
     "0.5": 0.395,
     "0.68": 0.5416666666666666,
@@ -1950,6 +1953,9 @@
    "unsupported_flag_recall": 0.0196078431372549,
    "erased_flags": 74,
    "erased_flag_precision": 0.9054054054054054,
+   "erased_flag_recall": 0.9054054054054054,
+   "erased_flags_per_image": 7.4,
+   "n_missed_columns": 74,
    "sigma_coverage": {
     "0.5": 0.5652866242038217,
     "0.68": 0.6751592356687898,
@@ -2279,6 +2285,9 @@
    "unsupported_flag_recall": 0.020833333333333332,
    "erased_flags": 16,
    "erased_flag_precision": 0.5625,
+   "erased_flag_recall": 0.75,
+   "erased_flags_per_image": 1.6,
+   "n_missed_columns": 12,
    "sigma_coverage": {
     "0.5": 0.744927536231884,
     "0.68": 0.8347826086956521,
@@ -3276,6 +3285,9 @@
    "unsupported_flag_recall": 0.05172413793103448,
    "erased_flags": 3,
    "erased_flag_precision": 1.0,
+   "erased_flag_recall": 0.42857142857142855,
+   "erased_flags_per_image": 0.3,
+   "n_missed_columns": 7,
    "sigma_coverage": {
     "0.5": 0.6705035971223021,
     "0.68": 0.7913669064748201,
@@ -3615,6 +3627,9 @@
    "unsupported_flag_recall": 0.019230769230769232,
    "erased_flags": 4,
    "erased_flag_precision": 0.25,
+   "erased_flag_recall": 0.5,
+   "erased_flags_per_image": 0.4,
+   "n_missed_columns": 2,
    "sigma_coverage": {
     "0.5": 0.62,
     "0.68": 0.7657142857142857,
@@ -3944,6 +3959,9 @@
    "unsupported_flag_recall": 0.0196078431372549,
    "erased_flags": 4,
    "erased_flag_precision": 0.0,
+   "erased_flag_recall": 0.0,
+   "erased_flags_per_image": 0.4,
+   "n_missed_columns": 1,
    "sigma_coverage": {
     "0.5": 0.6191155492154066,
     "0.68": 0.7660485021398002,

@@ -42,6 +42,38 @@
   sublattice structures such as GaN dumbbells; 71 % of failures); 95 % σ-coverage drops to 0.80.
 
 
+## Post-hoc changes after an internal judge review (declared)
+
+The frozen numbers above remain the headline. After freezing we reviewed the project as a
+demanding judge would and changed three things; each is logged with before/after numbers.
+
+1. **Ties in the image confidence.** The isotonic map from expected F1 to observed F1 is a step
+   function: ~50 % of synthetic images shared the top value, so the official selective curve
+   ordered them by file name. `scripts/posthoc_tiebreak.py` breaks ties by the mean predicted
+   positional σ (`image_confidence − 1e-4·mean σ`; rule and scale chosen on validation only).
+   Full-coverage metrics are unchanged by construction. Official selective matched error of
+   `fused` at 25 % / 50 % coverage:
+
+   | Data | frozen | post-hoc `fused-tb` |
+   |---|---|---|
+   | Synthetic validation (where the rule was chosen) | 0.209 / 0.209 px | 0.162 / 0.201 px |
+   | Synthetic test | 0.209 / 0.209 px | **0.164 / 0.204 px** |
+   | Experimental (no ties) | 0.186 / 0.196 px | 0.186 / 0.196 px |
+   | Experimental dose ladder | 0.234 / 0.335 px | 0.227 / 0.339 px |
+   | Wei | 0.579 / 0.622 px | 0.506 / 0.597 px, but accepted failures at 25 % rise 0.125 → 0.250 (2 of 8 images) |
+
+2. **Erased-flag metric.** Flag precision depends on how many columns a method misses, so the
+   audit (`scripts/evaluate.py`) now also reports *recall* (fraction of missed reference columns
+   recovered by the flags) and the review burden (flags per image). Result: when an *enhancer* erases columns the flags recover
+   most of them (synthetic test: misspecified NLM 89 % recall / 97 % precision, TV 54 % / 93 %,
+   U-Net denoiser 25 % / 78 %; experimental: misspecified NLM 96 % / 91 %, TV 91 % / 91 %). For our
+   own `fused` output the flags recover only 8 % of its (few) misses at 0.22 flags per image:
+   most of what a good detector misses has no raw evidence either. The erased flag is an
+   *enhancer audit*, not a way to recover recall.
+3. **Attribution.** The detection gains over F\* come from the learned heatmap detector; the trust
+   filter adds ~nothing to F1. README and summary now state this explicitly instead of letting
+   the trust layer take credit for detector gains.
+
 ## What we built
 
 | Component | What it does | Trained / tuned on |
@@ -81,6 +113,7 @@ of the same model, empirically recalibrated.
      Wei benchmark (other magnifications, up to 1024 px). No parameter was tuned on Wei.
   3. The 10 experimental reference counts / NN spacings were printed once during data
      inspection (not used for any decision).
+  4. Post-hoc tie-break of the image confidence and new erased-flag audit fields (section above).
 * Units are pixels: ParticleLocSeg has no per-image calibration; synthetic scenes are procedural
   Gaussian lattices, not dose-calibrated simulations.
 
@@ -112,6 +145,7 @@ python scripts/predict.py --dataset experimental --split test --methods <list>
 python scripts/evaluate.py --dataset ladder-all --split test
 python scripts/evaluate.py --dataset experimental --split test
 python scripts/border_analysis.py                   # post-hoc, secondary
+python scripts/posthoc_tiebreak.py --dataset ladder-all --split test   # post-hoc, then evaluate --methods fused-tb
 python scripts/make_figures.py && python scripts/results_tables.py
 ```
 

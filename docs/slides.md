@@ -83,5 +83,6 @@ Microscopy Hackathon 3 · Challenge 1.18
 ## Take-home
 
 * **Don't trust the prettier image — trust the evidence in the raw counts**
+* Detection gains come from the learned detector; the trust layer supplies calibrated P(column), σ and invented/erased flags
 * Frozen, hash-checked, validation-only tuning; synthetic and experimental reported separately
 * One notebook reproduces everything: `notebooks/trustworthy_atoms.ipynb`

@@ -77,7 +77,7 @@ once. CIs resample base scenes. Post-freeze analyses are labelled as such.
   seen by the trust model (0.985, 0.986).
 * **Erased columns are detected — on real data.** For the misspecified NLM on the 10 experimental
   images, 108 "raw-supported but missing" flags are raised and **91 %** coincide with reference
-  columns (TV: 74 flags, 91 %). On the synthetic test the precision is 0.97 (NLM σ = 1) and 0.93 (TV).
+  columns (TV: 74 flags, 91 %). On the synthetic test the flags recover 89 % of the columns misspecified NLM loses (precision 0.97; TV: 54 %, 0.93). For our own fused output they recover only 8 % of its few misses — most columns a good detector misses have no raw evidence either.
 * **Calibrated uncertainty.** Column probabilities, fitted on validation, stay calibrated on the synthetic test. The
   positional σ covers 70.6 % / 94.9 % of errors at nominal 68 % / 95 % (synthetic) and 77 % / 94 %
   on experimental data; enhancers that bias positions lose coverage (95 % → 65–88 %), a second alarm.

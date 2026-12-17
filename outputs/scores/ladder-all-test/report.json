@@ -1075,6 +1075,9 @@
    "unsupported_flag_recall": 0.4984520123839009,
    "erased_flags": 523,
    "erased_flag_precision": 0.6998087954110899,
+   "erased_flag_recall": 0.04889779559118237,
+   "erased_flags_per_image": 0.10787953795379537,
+   "n_missed_columns": 7485,
    "sigma_coverage": {
     "0.5": 0.5793312043764188,
     "0.68": 0.7343971228077428,
@@ -1522,6 +1525,9 @@
    "unsupported_flag_recall": 0.5654885654885655,
    "erased_flags": 1081,
    "erased_flag_precision": 0.14893617021276595,
+   "erased_flag_recall": 0.09549228944246738,
+   "erased_flags_per_image": 0.2229785478547855,
+   "n_missed_columns": 1686,
    "sigma_coverage": {
     "0.5": 0.5250606250971015,
     "0.68": 0.7060273843056991,
@@ -1969,6 +1975,9 @@
    "unsupported_flag_recall": 0.4192634560906516,
    "erased_flags": 1072,
    "erased_flag_precision": 0.1455223880597015,
+   "erased_flag_recall": 0.08280254777070063,
+   "erased_flags_per_image": 0.22112211221122113,
+   "n_missed_columns": 1884,
    "sigma_coverage": {
     "0.5": 0.5247698422354706,
     "0.68": 0.7057765881223723,
@@ -3732,6 +3741,9 @@
    "unsupported_flag_recall": 0.3663522012578616,
    "erased_flags": 10276,
    "erased_flag_precision": 0.9268197742312184,
+   "erased_flag_recall": 0.5429874572405929,
+   "erased_flags_per_image": 2.1196369636963697,
+   "n_missed_columns": 17540,
    "sigma_coverage": {
     "0.5": 0.5168398589719799,
     "0.68": 0.6666678561742581,
@@ -4626,6 +4638,9 @@
    "unsupported_flag_recall": 0.5569927243330639,
    "erased_flags": 2458,
    "erased_flag_precision": 0.7827502034174125,
+   "erased_flag_recall": 0.245658835546476,
+   "erased_flags_per_image": 0.5070132013201321,
+   "n_missed_columns": 7832,
    "sigma_coverage": {
     "0.5": 0.6895142376248551,
     "0.68": 0.8217192759781469,
@@ -5073,6 +5088,9 @@
    "unsupported_flag_recall": 0.9319927075852162,
    "erased_flags": 89116,
    "erased_flag_precision": 0.9686251627092778,
+   "erased_flag_recall": 0.8919751172835679,
+   "erased_flags_per_image": 18.38201320132013,
+   "n_missed_columns": 96774,
    "sigma_coverage": {
     "0.5": 0.24194254554862335,
     "0.68": 0.355304138431993,
@@ -5520,6 +5538,9 @@
    "unsupported_flag_recall": 0.8821417421167655,
    "erased_flags": 59996,
    "erased_flag_precision": 0.9419961330755384,
+   "erased_flag_recall": 0.8341721893403787,
+   "erased_flags_per_image": 12.375412541254125,
+   "n_missed_columns": 67751,
    "sigma_coverage": {
     "0.5": 0.33251455327214946,
     "0.68": 0.45455770660429445,
