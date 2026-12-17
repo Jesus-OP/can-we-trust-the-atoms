@@ -37,6 +37,9 @@ CLASSICAL = [e for e in ["raw", "gaussian", "median", "nlm", "tv", "wavelet", "n
 
 def load(name, split="validation", dataset="ladder-all"):
     d = dict(np.load(FEAT / f"{dataset}__{split}__{name}.npz"))
+    f = d["features"]
+    if f.shape[1] < len(COLUMN_FEATURES):  # tables built before `heat_std` existed: absent = 0
+        d["features"] = np.pad(f, ((0, 0), (0, len(COLUMN_FEATURES) - f.shape[1])))
     n = d["n_cand"]
     d["img"] = np.repeat(np.arange(len(n)), n)
     d["grp"] = np.repeat(d["group_id"], n)

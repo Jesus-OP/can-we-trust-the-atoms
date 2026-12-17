@@ -9,7 +9,6 @@ data/prepared/
 *.h5
 # large/generated
 outputs/**/predictions_full*.csv
-checkpoints/*.pt
 *.log
 __pycache__/
 .ipynb_checkpoints/

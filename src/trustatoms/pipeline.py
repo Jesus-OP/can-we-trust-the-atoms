@@ -117,9 +117,13 @@ def run_method(method, image):
         keep = t["member"][:, 0].astype(bool)
         return _result(t, p, keep, T["iso_agnostic"], "fstar", {"enhanced": enhanced})
     if method in ("heatmap", "fused"):
-        heat, heat_std = _unet("heatmap")(image)
-        pts, sc = heatmap_peaks(heat)
-        t = column_table(image, None, P, enh_points=pts, enh_scores=sc, heat=heat, heat_std=heat_std)
+        key = (image.shape, hash(np.asarray(image, np.float64).tobytes()))
+        if _STATE.get("heat_cache_key") != key:
+            heat, heat_std = _unet("heatmap")(image)
+            pts, sc = heatmap_peaks(heat)
+            t = column_table(image, None, P, enh_points=pts, enh_scores=sc, heat=heat, heat_std=heat_std)
+            _STATE["heat_cache_key"], _STATE["heat_cache"] = key, (heat, heat_std, t)
+        heat, heat_std, t = _STATE["heat_cache"]
         if method == "heatmap":
             p = _agnostic_p(t["features"])
             keep = t["member"][:, 0].astype(bool)
