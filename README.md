@@ -2,6 +2,8 @@
 
 **Microscopy Hackathon 3 · Challenge 1.18** · Repository: https://github.com/Jesus-OP/can-we-trust-the-atoms · (starter: [DL4EM/michack3-trustworthy-atoms](https://github.com/DL4EM/michack3-trustworthy-atoms), commit `cd3a286`)
 
+**Team MicroSapiens:** Jorge Reig Calatayud, Miguel Baeza Sánchez, Luis Álvarez Mira, José Francisco Cánovas Cerezo, Carmen Vidal Amorós, Jesús Ortiz Perona
+
 > A cleaner image is not a better measurement. We re-test every atomic column reported after
 > enhancement **against the raw counts**, and turn that test into calibrated per-column
 > probabilities, positional uncertainties, image-level confidence and explicit

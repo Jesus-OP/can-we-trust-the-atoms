@@ -14,6 +14,7 @@ em.meta { color: #555; }
 figure { margin: 5px 0; } figure img { width: 100%; }
 figcaption { font-size: 8.3pt; color: #444; margin-top: 2px; }
 </style></head><body><h1>Can we trust the atoms? A raw-data trust layer for enhanced STEM images</h1>
+<p><b>Team MicroSapiens:</b> Jorge Reig Calatayud, Miguel Baeza Sánchez, Luis Álvarez Mira, José Francisco Cánovas Cerezo, Carmen Vidal Amorós, Jesús Ortiz Perona</p>
 <p><i>Microscopy Hackathon 3 · Challenge 1.18 · two-page summary · code, notebook and all tables: <a href="https://github.com/Jesus-OP/can-we-trust-the-atoms">https://github.com/Jesus-OP/can-we-trust-the-atoms</a>. All numbers come from the challenge's official scorer (a predicted column matches a reference within 2 px; an image "fails" if its F1 &lt; 0.8). F1 = harmonic mean of precision and recall of detected columns; errors are in pixels.</i></p>
 <h2>Question and approach</h2>
 <p>Denoising makes atomic-resolution scanning transmission electron microscopy (STEM) images look cleaner, but it can shift, merge, <b>invent or erase</b> atomic columns. We ask whether every column reported after enhancement is still supported by the <b>raw counts</b>, and turn the answer into calibrated per-column probabilities, position uncertainties, an image-level confidence, and explicit <i>invented</i> / <i>erased</i> flags.</p>

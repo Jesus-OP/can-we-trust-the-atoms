@@ -1,5 +1,7 @@
 # Can we trust the atoms? A raw-data trust layer for enhanced STEM images
 
+**Team MicroSapiens:** Jorge Reig Calatayud, Miguel Baeza Sánchez, Luis Álvarez Mira, José Francisco Cánovas Cerezo, Carmen Vidal Amorós, Jesús Ortiz Perona
+
 *Microscopy Hackathon 3 · Challenge 1.18 · two-page summary · code, notebook and all tables:
 https://github.com/Jesus-OP/can-we-trust-the-atoms. All numbers come from the challenge's official
 scorer (a predicted column matches a reference within 2 px; an image "fails" if its F1 < 0.8).
