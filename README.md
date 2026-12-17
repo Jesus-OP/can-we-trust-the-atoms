@@ -10,7 +10,7 @@
 **Executable deliverable:** [`notebooks/trustworthy_atoms.ipynb`](notebooks/trustworthy_atoms.ipynb) ·
 **Two-page summary:** [`docs/summary.pdf`](docs/summary.pdf) ([source](docs/summary.md)) ·
 **All numbers:** [`outputs/RESULTS.md`](outputs/RESULTS.md) ·
-**Video:** [`docs/video_script.md`](docs/video_script.md), [`docs/slides.md`](docs/slides.md)
+**Video:** [`docs/video_script.md`](docs/video_script.md), [`docs/slides.pdf`](docs/slides.pdf)
 
 ## Headline results (official scorer, frozen method)
 
@@ -116,6 +116,40 @@ scale estimation (item 4); each is logged with before/after numbers.
    4H-SiC (0.90 → 0.74), WS₂ monolayer (0.89 → 0.81) and Ru (0.88 → 0.83), where the estimator
    now over-magnifies (detects sub-column structure or noise). The classical F\* gets worse
    overall. Not a solved problem: a robust scale estimate for arbitrary crystals remains open.
+
+## Changes after external review (declared)
+
+A colleague reviewed the pushed repository as a judge would. Every point was checked against
+the stored results; what we changed:
+
+1. **Notebook failed on non-Windows clones.** The freeze check hashed `configs/finder_tuned.json`
+   byte for byte, and git stores it with LF endings while it was frozen as CRLF. Fixed with
+   `.gitattributes` and a line-ending-independent hash of JSON artefacts (frozen hashes
+   unchanged); `trustatoms.freeze` no longer imports the starter, and the notebook's live cells are
+   skipped when the starter or data are missing. Verified: a clean LF clone in a fresh Python
+   environment without starter or data executes the notebook with 0 errors.
+2. **Trust flags off the synthetic domain** are now reported in the headline (AUROC table above;
+   erased-flag precision 39 % at low dose).
+3. **F\* at low dose** (47/60 failed images, more than the starter) added to the headline table.
+4. **"Second alarm" removed**: lower σ coverage can only be measured with ground truth, so it is
+   a diagnostic, not a deployable alarm.
+5. **Ablation of the image confidence** (`scripts/ablation_simple_confidence.py`): same U-Net
+   detections, image confidence = mean heatmap peak height (no trust layer).
+
+   | AURC (lower is better) | Synthetic test | Experimental | Low dose |
+   |---|---|---|---|
+   | U-Net + simple confidence | 0.00043 | 0.0327 | 0.0873 |
+   | U-Net + trust-layer confidence | 0.00029 | 0.0342 | 0.0893 |
+   | Trust-fused | 0.00023 | 0.0294 | 0.0889 |
+   | Oracle (perfect ranking) | 0.00011 | 0.0240 | 0.0820 |
+
+   Most of the ranking gain over the starter (0.0635 → 0.0002) comes from the better detector.
+   The trust-layer confidence helps on synthetic data, where it was calibrated, but not on the
+   real images — consistent with item 2.
+6. Comparisons now quote the **best starter variant per metric** (experimental F1 0.944 raw,
+   error 0.26 px Gaussian; border analysis 0.980); typo "isotonic" → "isotropic"; dose-level
+   headers in `RESULTS.md`; summary as a 2-page PDF with acronyms explained; slide 7 enlarged;
+   "one notebook reproduces everything" reworded; use of AI declared.
 
 ## What we built
 

@@ -94,7 +94,7 @@ def main():
         extra = ["fstar-nn", "heatmap-nn", "fused-nn"] if ds.startswith("wei") else []
         parts.append("### Full coverage\n\n" + main_table(rep, MAIN + [m for m in ENH if m != "fstar"] + extra) + "\n")
         parts.append("### Selective (official coverage points; ranking by image_confidence)\n\n" + selective_table(rep, ["starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"] + extra) + "\n")
-        parts.append("### Ranking quality\n\n" + aurc_table(rep, ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused", "fused-tb"] + extra) + "\n")
+        parts.append("### Ranking quality\n\n" + aurc_table(rep, ["starter-raw", "starter-gaussian", "fstar", "heatmap-simple", "heatmap", "fused", "fused-tb"] + extra) + "\n")
         parts.append("### Trust audit (raw-evidence flags)\n\n" + audit_table(rep, ["fstar", "heatmap", "fused"] + ENH[1:] + extra) + "\n")
         if ds.startswith("ladder") or ds.startswith("experimental-dose"):
             parts.append("### Per noise / dose level\n\n" + per_noise_table(rep, [m for m in ["starter-gaussian", "fstar", "enh-nlm", "enh-unet_denoise", "enh-nlm_sigma1", "heatmap", "fused"] if m in rep]) + "\n")

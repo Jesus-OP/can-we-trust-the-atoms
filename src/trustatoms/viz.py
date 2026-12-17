@@ -25,6 +25,7 @@ METHOD_LABEL = {
     "starter-gaussian": "Starter, Gaussian",
     "fstar": "F* (raw)",
     "heatmap": "U-Net heatmap",
+    "heatmap-simple": "U-Net heatmap, simple confidence (ablation)",
     "fused": "Trust-fused (ours)",
     "fused-tb": "Trust-fused, post-hoc tie-break",
     "fstar-nn": "F* (raw), post-hoc NN scale",

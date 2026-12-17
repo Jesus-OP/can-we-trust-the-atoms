@@ -205,7 +205,7 @@ for ds in ["ladder-all-test", "experimental-dose-test", "wei-experimental-test",
     rep = json.loads((ROOT / "outputs" / "scores" / ds / "report.json").read_text())
     lines = [f"**{ds}** — accepted failure rate / matched error at 25 / 50 / 75 / 100 % coverage", "",
              "| method | 25 % | 50 % | 75 % | 100 % | AURC |", "|---|---|---|---|---|---|"]
-    for m in ["fused", "fused-tb", "heatmap", "heatmap-tb", "fstar", "fstar-tb"]:
+    for m in ["fused", "fused-tb", "heatmap", "heatmap-tb", "heatmap-simple", "fstar", "fstar-tb"]:
         if m in rep:
             lines.append(f"| {m} | {sel_row(rep, m)} | {rep[m]['aurc']:.4f} |")
     display(Markdown("\\n".join(lines)))

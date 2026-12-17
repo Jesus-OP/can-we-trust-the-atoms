@@ -53,6 +53,7 @@
 | Starter, raw | 0.14378 | 0.03479 | excess 0.10899 |
 | Starter, Gaussian | 0.06345 | 0.01011 | excess 0.05334 |
 | F* (raw) | 0.00553 | 0.00290 | excess 0.00263 |
+| U-Net heatmap, simple confidence (ablation) | 0.00043 | 0.00011 | excess 0.00032 |
 | U-Net heatmap | 0.00029 | 0.00011 | excess 0.00018 |
 | Trust-fused (ours) | 0.00023 | 0.00010 | excess 0.00013 |
 | Trust-fused, post-hoc tie-break | 0.00022 | 0.00010 | excess 0.00012 |
@@ -146,6 +147,7 @@
 | Starter, raw | 0.05384 | 0.04439 | excess 0.00945 |
 | Starter, Gaussian | 0.08049 | 0.05655 | excess 0.02394 |
 | F* (raw) | 0.04789 | 0.03363 | excess 0.01425 |
+| U-Net heatmap, simple confidence (ablation) | 0.03267 | 0.02397 | excess 0.00871 |
 | U-Net heatmap | 0.03420 | 0.02397 | excess 0.01024 |
 | Trust-fused (ours) | 0.02936 | 0.02507 | excess 0.00429 |
 | Trust-fused, post-hoc tie-break | 0.02975 | 0.02507 | excess 0.00468 |
@@ -214,6 +216,7 @@
 | Starter, raw | 0.48212 | 0.34116 | excess 0.14096 |
 | Starter, Gaussian | 0.31852 | 0.16974 | excess 0.14878 |
 | F* (raw) | 0.21457 | 0.20752 | excess 0.00705 |
+| U-Net heatmap, simple confidence (ablation) | 0.08734 | 0.08198 | excess 0.00536 |
 | U-Net heatmap | 0.08932 | 0.08198 | excess 0.00734 |
 | Trust-fused (ours) | 0.08892 | 0.08446 | excess 0.00446 |
 | Trust-fused, post-hoc tie-break | 0.08865 | 0.08446 | excess 0.00419 |
@@ -231,7 +234,7 @@
 
 ### Per noise / dose level
 
-| Method | 03 | 01 | 03 | .1 | .3 | -1 |
+| Method | 0.003 | 0.01 | 0.03 | 0.1 | 0.3 | 1 |
 |---|---|---|---|---|---|---|
 | Starter, Gaussian F1 | 0.218 | 0.368 | 0.555 | 0.697 | 0.885 | 0.926 |
 | F* (raw) F1 | 0.235 | 0.434 | 0.566 | 0.674 | 0.708 | 0.955 |

@@ -59,7 +59,7 @@ Confidence intervals resample whole scenes. Anything decided later is labelled *
   starter variant (0.944 → 0.963) while the error falls below the best one (0.26 → 0.19 px).
 * **Attribution.** Most of the detection gain comes from the learned U-Net (alone: 0.9955 /
   0.276 px on synthetic test); the trust filter adds almost nothing to F1. Its contribution is the
-  probabilities, uncertainties, flags and image ranking. <!-- ABLATION -->
+  probabilities, uncertainties, flags and image ranking. An ablation (same U-Net detections, confidence = mean heatmap peak height) shows that most of the image-ranking gain is also the detector's: the trust-layer confidence ranks failures better on synthetic data (AURC 0.00029 vs 0.00043) but not on real data (experimental 0.034 vs 0.033, low dose 0.089 vs 0.087).
 * **F\* alone breaks at low dose**: it fails 47 of 60 thinned images, more than the starter (37).
 * **Denoisers through the same finder** do not beat F\* on raw data (synthetic F1: NLM 0.978, BM3D
   0.981, U-Net denoiser 0.983, TV 0.964). A denoiser with a misspecified noise level erases columns
