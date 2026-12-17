@@ -13,3 +13,8 @@ Datasets: `experimental-test` (10 ParticleLocSeg images), `ladder-all-test` (484
 test images), `wei-experimental-test` (94 Wei /raw images; post-freeze scale normalisation),
 `experimental-dose-test` (60 binomially thinned experimental images; derived stress test).
 Score with: `python -m atoms_challenge.cli evaluate --data data/prepared/<dataset> --predictions <file.csv>`.
+
+**Post-hoc variant (declared, not the primary):** `<dataset>__fused-tb.csv.gz` — identical columns,
+confidences and positions; only `image_confidence` ties are broken by the mean predicted
+positional σ (`scripts/posthoc_tiebreak.py`, rule chosen on validation after freezing). It changes
+selective (low-coverage) results only; see the README section "Post-hoc changes".

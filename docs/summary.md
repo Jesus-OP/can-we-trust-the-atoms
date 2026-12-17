@@ -83,7 +83,10 @@ once. CIs resample base scenes. Post-freeze analyses are labelled as such.
   on experimental data; enhancers that bias positions lose coverage (95 % → 65–88 %), a second alarm.
 * **Selective use.** The starter's heuristic confidence is anti-informative at low coverage (6.9 %
   failures among its top 25 % vs 2.6 % overall). Ours accepts 0 failures up to 75 % coverage on the
-  synthetic test and 0 failures up to 50 % coverage on the experimental dose ladder (starter: 40 %).
+  synthetic test and 0 failures up to 50 % coverage on the experimental dose ladder (starter: 40 %). *Post hoc*, breaking ties of
+  the (step-function) isotonic confidence by the predicted σ — rule chosen on validation — lowers
+  the matched error of the top 25 % synthetic test images from 0.209 to 0.164 px; on Wei it lowers
+  the error but admits one more failed image at 25 % coverage.
 
 ## Failures and what the data do not establish
 
