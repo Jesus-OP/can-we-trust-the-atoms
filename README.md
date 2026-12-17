@@ -34,6 +34,10 @@
   the starter; secondary analysis).
 * Invented-column AUROC of the raw-evidence trust score on synthetic test: 0.977–0.997 across
   enhancers. Erased-column flags: 91 % precision on experimental images under misspecified NLM.
+* **Attribution.** Detection/localisation gains over F\* come from the learned heatmap detector
+  (heatmap alone: 0.9955 / 0.276 px on synthetic test, 0.964 / 0.193 px experimental); the trust
+  filter adds ~nothing to F1. The trust layer delivers the calibrated probabilities, image
+  confidence (AURC), positional σ and invented/erased flags.
 * Honest limits: on Wei, the fused pipeline does **not** beat F\* in F1 (scale estimation fails on
   sublattice structures such as GaN dumbbells; 71 % of failures); 95 % σ-coverage drops to 0.80.
 

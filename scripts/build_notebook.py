@@ -169,6 +169,32 @@ md("""On Wei, the trust layer is **not** better than F\\* in F1: the scale estim
 wrong period for sublattice structures (GaN dumbbells, WS2, Cr2O3), which explains most failures,
 and 95 % σ-coverage drops to 0.80. The image confidence still ranks failures better (lower AURC).""")
 
+md("""## 6c. Post-hoc changes after the judge review (declared; frozen numbers above stay the headline)
+
+1. **Tie-break of the image confidence.** The isotonic map is a step function: ~50 % of synthetic
+   images share its top value, so the official selective curve ordered them by file name. The
+   `-tb` variants rank inside a plateau by the mean predicted positional σ
+   (`scripts/posthoc_tiebreak.py`; rule and scale chosen on validation only). Full-coverage
+   metrics are identical by construction.
+2. **Erased-flag recall.** Precision of the *erased* flags depends on how many columns a method
+   misses (base rate), so we also report the fraction of missed reference columns recovered
+   by the flags and the review burden (flags per image).""")
+code("""def sel_row(rep, m):
+    s = {round(float(x["requested_coverage"]), 2): x for x in rep[m]["official_selective"]}
+    return " | ".join(f"{s[c]['accepted_failure_rate']:.4f} / {s[c]['mean_error_px']:.3f}" for c in (0.25, 0.5, 0.75, 1.0))
+for ds in ["ladder-all-test", "experimental-dose-test", "wei-experimental-test", "experimental-test"]:
+    rep = json.loads((ROOT / "outputs" / "scores" / ds / "report.json").read_text())
+    lines = [f"**{ds}** — accepted failure rate / matched error at 25 / 50 / 75 / 100 % coverage", "",
+             "| method | 25 % | 50 % | 75 % | 100 % | AURC |", "|---|---|---|---|---|---|"]
+    for m in ["fused", "fused-tb", "heatmap", "heatmap-tb", "fstar", "fstar-tb"]:
+        if m in rep:
+            lines.append(f"| {m} | {sel_row(rep, m)} | {rep[m]['aurc']:.4f} |")
+    display(Markdown("\\n".join(lines)))
+rep = json.loads((ROOT / "outputs/scores/ladder-all-test/report.json").read_text())
+for m in ["fused", "heatmap", "fstar", "enh-tv", "enh-nlm_sigma1", "enh-unet_denoise"]:
+    a = rep.get(m, {}).get("audit", {})
+    print(f"{m:18s} erased flags/image {a.get('erased_flags_per_image')}  precision {a.get('erased_flag_precision')}  recall {a.get('erased_flag_recall')}")""")
+
 md("""## 7. Recompute everything (optional)""")
 code("""if RUN_FULL:
     py = sys.executable

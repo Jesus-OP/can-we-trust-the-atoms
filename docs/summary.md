@@ -60,6 +60,12 @@ once. CIs resample base scenes. Post-freeze analyses are labelled as such.
 * **Detection and localisation improve together**, not one at the expense of the other: on the
   synthetic test FN fall from 22 454 to 1 884 and FP from 2 995 to 706; on experimental data FN fall
   from 51 to 2 while the matched error drops from 0.26 to 0.19 px.
+* **What drives which gain (attribution).** The detection and localisation gains over F\* come
+  from the *learned detector* (U-Net heatmap: 0.9955 / 0.276 px); the trust filter on top adds
+  almost nothing to F1 (fused 0.9956; experimental 0.963 vs 0.964). The trust layer's contribution
+  is everything else: calibrated column probabilities, image confidence (AURC 0.0635 for the
+  starter → 0.0055 for F\* → 0.0002), positional σ, and the invented/erased flags. We do not
+  credit denoising or the trust layer for detector gains.
 * **Same-finder enhancer comparison (synthetic test).** With F\* fixed, NLM (0.978), U-Net
   denoising (0.983, error 0.327 px) and Gaussian (0.974) do not beat F\* on raw by much in detection;
   TV and wavelet lose columns (FN +9–10 k relative to F\* on raw). A denoiser with a **misspecified noise level** (σ = 1 in
@@ -72,7 +78,7 @@ once. CIs resample base scenes. Post-freeze analyses are labelled as such.
 * **Erased columns are detected — on real data.** For the misspecified NLM on the 10 experimental
   images, 108 "raw-supported but missing" flags are raised and **91 %** coincide with reference
   columns (TV: 74 flags, 91 %). On the synthetic test the precision is 0.97 (NLM σ = 1) and 0.93 (TV).
-* **Calibrated uncertainty.** Column probabilities are calibrated on the synthetic test. The
+* **Calibrated uncertainty.** Column probabilities, fitted on validation, stay calibrated on the synthetic test. The
   positional σ covers 70.6 % / 94.9 % of errors at nominal 68 % / 95 % (synthetic) and 77 % / 94 %
   on experimental data; enhancers that bias positions lose coverage (95 % → 65–88 %), a second alarm.
 * **Selective use.** The starter's heuristic confidence is anti-informative at low coverage (6.9 %
