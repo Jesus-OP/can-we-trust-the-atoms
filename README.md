@@ -8,7 +8,7 @@
 > *invented* / *erased* flags.
 
 **Executable deliverable:** [`notebooks/trustworthy_atoms.ipynb`](notebooks/trustworthy_atoms.ipynb) ·
-**Two-page summary:** [`docs/summary.md`](docs/summary.md) ·
+**Two-page summary:** [`docs/summary.pdf`](docs/summary.pdf) ([source](docs/summary.md)) ·
 **All numbers:** [`outputs/RESULTS.md`](outputs/RESULTS.md) ·
 **Video:** [`docs/video_script.md`](docs/video_script.md), [`docs/slides.md`](docs/slides.md)
 
@@ -22,7 +22,8 @@
 | Experimental, 10 images | Starter, raw / Gaussian | 0.944 / 0.927 | 0.410 / 0.261 | 0 / 0 | — |
 | | **Trust-fused** | **0.963** | **0.192** | 0 | — |
 | Experimental dose ladder, 60 | Starter, Gaussian | 0.586 | 0.738 | 37 | 0.318 (0.170) |
-| (post-freeze stress test) | **Trust-fused** | **0.784** | **0.474** | 24 | **0.089** (0.085) |
+| (post-freeze stress test) | F\* (raw) | 0.598 | 0.652 | **47** | 0.215 (0.208) |
+| | **Trust-fused** | **0.784** | **0.474** | 24 | **0.089** (0.085) |
 | Wei, 94 images / 64 groups | Starter, Gaussian | 0.583 | 0.762 | 53 | 0.246 (0.138) |
 | (post-freeze transfer) | F\* / Trust-fused | **0.783** / 0.767 | 0.610 / 0.656 | 31 / 31 | 0.177 / **0.149** |
 
@@ -30,10 +31,23 @@
   (binomially thinned experimental images) and Wei transfer are post-freeze stress tests; no
   parameter was tuned on them.
 * All 52 experimental false positives of `fused` are columns at the image border that the
-  approximate hand references leave unannotated (post-hoc border-excluded F1: 0.998 vs 0.961 for
-  the starter; secondary analysis).
-* Invented-column AUROC of the raw-evidence trust score on synthetic test: 0.977–0.997 across
-  enhancers. Erased-column flags: 91 % precision on experimental images under misspecified NLM.
+  approximate hand references leave unannotated (post-hoc border-excluded F1: 0.998 vs 0.980 for
+  the raw starter and 0.961 for the Gaussian starter; secondary analysis).
+* **F\* alone breaks at low dose**: on the thinned experimental images it fails 47 of 60, more
+  than the starter (37); only the learned detector + trust layer stays ahead (24).
+* **Invented-column detection degrades outside the synthetic domain** (AUROC; 1 = perfect,
+  0.5 = chance). Off the calibration domain a flag is a hint, not a verdict:
+
+  | | Synthetic test | Experimental | Low dose | Wei (frozen) |
+  |---|---|---|---|---|
+  | Trust-fused | 0.977 | 0.721 | 0.733 | 0.729 |
+  | All methods (range) | 0.977–0.997 | 0.623–0.772 | 0.670–0.974 | 0.729–0.759 |
+
+  On the 10 experimental images most "false" columns are real, unannotated edge columns.
+* **Erased-column flags**: with a deliberately misspecified NLM denoiser, 91 % of flags are
+  correct on the experimental images (96 % of the erased columns recovered), but only 39 % at low
+  dose (12 % for our own output). The well-configured denoisers barely change the 10 experimental
+  images, so the real-data erasure example is a provoked case.
 * **Attribution.** Detection/localisation gains over F\* come from the learned heatmap detector
   (heatmap alone: 0.9955 / 0.276 px on synthetic test, 0.964 / 0.193 px experimental); the trust
   filter adds ~nothing to F1. The trust layer delivers the calibrated probabilities, image
@@ -194,6 +208,13 @@ models/, checkpoints/   trust models, U-Net weights (heatmap seeds 0–2, denois
 outputs/scores/   official scorer outputs + report.json per dataset;  outputs/RESULTS.md
 figures/          all figures;  docs/  summary, video script, slides;  tests/  unit tests
 ```
+
+## Use of AI
+
+Code, experiments and documents were developed with an AI coding assistant (Claude Code,
+Anthropic) under the author's direction. Rigour rules (validation-only tuning, freezing before
+evaluation, post-hoc labelling) and all results were reviewed by the author; an external human
+review led to the changes logged in the section "Changes after external review".
 
 ## Data, licences, attribution
 

@@ -71,7 +71,7 @@ def audit_table(rep, methods):
 
 def per_noise_table(rep, methods):
     lv = sorted(rep[methods[0]]["per_noise"])
-    out = ["| Method | " + " | ".join(v[-2:] for v in lv) + " |", "|---|" + "---|" * len(lv)]
+    out = ["| Method | " + " | ".join(v.split("-", 1)[1] for v in lv) + " |", "|---|" + "---|" * len(lv)]
     for m in methods:
         if m in rep:
             out.append(f"| {lab(m)} F1 | " + " | ".join(f"{rep[m]['per_noise'][v]['f1']:.3f}" for v in lv) + " |")

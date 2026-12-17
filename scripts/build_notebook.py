@@ -228,7 +228,7 @@ md("""## 8. What this does and does not establish
   demonstration, not a robustness guarantee. The border-convention analysis is post hoc.
 * Image confidence is calibrated on synthetic validation; on experimental data all images had
   F1 ≥ 0.8, so selective failure rates there cannot discriminate methods.
-* The trust layer assumes an isotonic Gaussian column profile and Poisson–Gaussian noise;
+* The trust layer assumes an isotropic Gaussian column profile and Poisson–Gaussian noise;
   elongated/aberrated columns (support of image 7) raise the local χ² and should be reviewed.""")
 
 nb = nbf.v4.new_notebook()

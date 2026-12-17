@@ -17,11 +17,13 @@ ARTEFACTS = {
 
 
 def sha256(path):
-    h = hashlib.sha256()
-    with Path(path).open("rb") as fh:
-        for block in iter(lambda: fh.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+    """SHA-256 of a file. Text artefacts (.json) are hashed with CRLF line endings, whatever the
+    checkout uses, so the hash recorded at freezing time (on Windows, CRLF) is reproducible on
+    Linux/macOS/Colab clones (LF). Binary artefacts are hashed byte for byte."""
+    data = Path(path).read_bytes()
+    if str(path).endswith(".json"):
+        data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def check_frozen():
