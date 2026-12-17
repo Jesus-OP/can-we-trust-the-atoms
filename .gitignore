@@ -18,3 +18,7 @@ scratch/
 outputs/features/
 outputs/predictions/
 *.log
+
+# generated video and TTS audio
+video/
+audio/
