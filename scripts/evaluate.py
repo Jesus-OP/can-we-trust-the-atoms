@@ -172,7 +172,10 @@ def main():
               f"err {allm['mean_error_px']:.3f} FP {allm['fp']} FN {allm['fn']} fails {rep['n_failures']} "
               f"AURC {aurc:.4f} (oracle {oracle:.4f})")
     sdir.mkdir(parents=True, exist_ok=True)
-    (sdir / "report.json").write_text(json.dumps(report, indent=1))
+    path = sdir / "report.json"
+    merged = json.loads(path.read_text()) if path.exists() else {}
+    merged.update(report)  # evaluating a subset of methods never drops the others
+    path.write_text(json.dumps(merged, indent=1))
 
 
 if __name__ == "__main__":

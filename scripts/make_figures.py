@@ -99,9 +99,9 @@ def fig_audit(ds="ladder-all-test"):
         a = r[m]["audit"]
         c = SERIES[4] if "unet" in m or m == "heatmap" else (SERIES[7] if "sigma1" in m else SERIES[0])
         ax.plot(a["invented_auroc"], yi, "o", color=c, ms=6)
-        ax.text(a["invented_auroc"] + 0.002, yi, f"{a['invented_auroc']:.3f}  (FP={a['n_false_positive']})", va="center", fontsize=7, color=TEXT2)
+        ax.text(0.951, yi + 0.28, f"{a['invented_auroc']:.3f}  (n FP = {a['n_false_positive']})", va="center", fontsize=6.5, color=TEXT2)
     ax.set_yticks(y, [METHOD_LABEL.get(m, m).replace("_sigma1", " (σ=1)") for m in ms], fontsize=8)
-    ax.set_xlim(0.9, 1.04)
+    ax.set_xlim(0.95, 1.0)
     ax.set_xlabel("AUROC: raw-evidence trust flags invented columns")
     ax.set_title("(a) Detecting columns the enhancer invented\n(pink = learned, unseen by the trust model)")
     # (b) reliability of column probability (fused)
@@ -109,9 +109,10 @@ def fig_audit(ds="ladder-all-test"):
     for m, c in [("fused", SERIES[2]), ("fstar", SERIES[0])]:
         if m in r and "reliability" in r[m].get("audit", {}):
             rel = np.array(r[m]["audit"]["reliability"])
+            rel = rel[rel[:, 2] >= 20]  # drop bins with < 20 columns
             ax.plot(rel[:, 0], rel[:, 1], "-o", color=c, label=METHOD_LABEL[m])
     ax.plot([0, 1], [0, 1], "--", color=NEUTRAL, lw=1)
-    ax.set(xlabel="Predicted P(true column)", ylabel="Observed fraction matched", title="(b) Column-level calibration (test)")
+    ax.set(xlabel="Predicted P(true column)", ylabel="Observed fraction matched", title="(b) Column-level calibration (test; bins n ≥ 20)")
     ax.legend(fontsize=7)
     # (c) sigma coverage
     ax = axes[2]
