@@ -36,8 +36,12 @@ def get_enhancer(name):
         from trustatoms.unet import Predictor
 
         if name not in UNET:
-            ck = {"unet_denoise": "unet_denoise_s0.pt", "unet_heatmap": "unet_heatmap_s0.pt"}[name]
-            UNET[name] = Predictor(ROOT / "checkpoints" / ck, device="cpu")
+            if name == "unet_heatmap":
+                from trustatoms.unet import Ensemble
+
+                UNET[name] = Ensemble(sorted((ROOT / "checkpoints").glob("unet_heatmap_s*.pt")), device="cpu")
+            else:
+                UNET[name] = Predictor(ROOT / "checkpoints" / "unet_denoise_s0.pt", device="cpu")
         return UNET[name]
     raise KeyError(name)
 
@@ -55,9 +59,9 @@ def _one(args):
     row, image, ref = args
     f = get_enhancer(ENH)
     if ENH == "unet_heatmap":
-        heat = f(image)
+        heat, heat_std = f(image)
         pts, sc = heatmap_peaks(heat)
-        t = column_table(image, None, PARAMS, enh_points=pts, enh_scores=sc, heat=heat)
+        t = column_table(image, None, PARAMS, enh_points=pts, enh_scores=sc, heat=heat, heat_std=heat_std)
     else:
         enhanced = None if ENH == "raw" else f(image)
         t = column_table(image, enhanced, PARAMS)

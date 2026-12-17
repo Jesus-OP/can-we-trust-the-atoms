@@ -38,7 +38,7 @@ def load_state(params_path=None, trust_path=None, heat_ckpt=None, den_ckpt=None,
     _STATE["params"] = FinderParams(**json.loads(Path(params_path).read_text())["params"])
     _STATE["trust"] = joblib.load(trust_path or ROOT / "models" / "trust.joblib")
     _STATE["device"] = device
-    _STATE["heat_ckpt"] = heat_ckpt or ROOT / "checkpoints" / "unet_heatmap_s0.pt"
+    _STATE["heat_ckpts"] = heat_ckpt or sorted((ROOT / "checkpoints").glob("unet_heatmap_s*.pt"))
     _STATE["den_ckpt"] = den_ckpt or ROOT / "checkpoints" / "unet_denoise_s0.pt"
     return _STATE
 
@@ -48,8 +48,12 @@ def _unet(kind):
 
     key = "unet_" + kind
     if key not in _STATE:
-        ck = _STATE["heat_ckpt"] if kind == "heatmap" else _STATE["den_ckpt"]
-        _STATE[key] = Predictor(ck, device=_STATE["device"])
+        if kind == "heatmap":
+            from .unet import Ensemble
+
+            _STATE[key] = Ensemble(_STATE["heat_ckpts"], device=_STATE["device"])
+        else:
+            _STATE[key] = Predictor(_STATE["den_ckpt"], device=_STATE["device"])
     return _STATE[key]
 
 
@@ -113,16 +117,16 @@ def run_method(method, image):
         keep = t["member"][:, 0].astype(bool)
         return _result(t, p, keep, T["iso_agnostic"], "fstar", {"enhanced": enhanced})
     if method in ("heatmap", "fused"):
-        heat = _unet("heatmap")(image)
+        heat, heat_std = _unet("heatmap")(image)
         pts, sc = heatmap_peaks(heat)
-        t = column_table(image, None, P, enh_points=pts, enh_scores=sc, heat=heat)
+        t = column_table(image, None, P, enh_points=pts, enh_scores=sc, heat=heat, heat_std=heat_std)
         if method == "heatmap":
             p = _agnostic_p(t["features"])
             keep = t["member"][:, 0].astype(bool)
-            return _result(t, p, keep, T["iso_agnostic"], "heatmap", {"heat": heat})
+            return _result(t, p, keep, T["iso_agnostic"], "heatmap", {"heat": heat, "heat_std": heat_std})
         p = T["fused"].predict(t["features"])
         keep = p > 0.5
-        r = _result(t, p, keep, T["iso_fused"], "fused", {"heat": heat})
+        r = _result(t, p, keep, T["iso_fused"], "fused", {"heat": heat, "heat_std": heat_std})
         # audit of the fused output against raw evidence only (enhancer-agnostic model)
         p_raw = _agnostic_p(t["features"])
         r["unsupported"] = p_raw[keep] < 0.5

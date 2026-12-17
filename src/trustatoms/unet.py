@@ -86,3 +86,14 @@ class Predictor:
         if self.task == "denoise":
             return out * s + lo
         return out
+
+
+class Ensemble:
+    """Mean and std of several heatmap U-Nets (seeds); std = epistemic disagreement."""
+
+    def __init__(self, paths, device=None):
+        self.members = [Predictor(p, device=device) for p in paths]
+
+    def __call__(self, image):
+        outs = np.stack([m(image) for m in self.members])
+        return outs.mean(0), outs.std(0)

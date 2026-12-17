@@ -24,7 +24,7 @@ from .finder import FinderParams, find_columns, sample
 COLUMN_FEATURES = [
     "log_glrt_z", "log_finder_z_raw", "in_raw", "in_enh", "in_perm", "shift_raw_enh",
     "amp_rel", "crlb", "chi_local", "nn_rel", "n_neigh", "border", "height_raw",
-    "noise_global", "width", "log_enh_z", "heat_at",
+    "noise_global", "width", "log_enh_z", "heat_at", "heat_std",
 ]
 
 
@@ -83,7 +83,7 @@ def heatmap_peaks(heat, thr=0.3, min_dist=2.5):
 
 
 def column_table(raw, enhanced, params, perm_params=None, merge_px=2.0, raw_out=None, perm_out=None,
-                 enh_points=None, enh_scores=None, heat=None):
+                 enh_points=None, enh_scores=None, heat=None, heat_std=None):
     """Candidate columns with trust features for one (raw, enhanced) pair.
 
     Returns dict(xy, features (N x F), positions per source, finder outputs, evidence).
@@ -142,6 +142,7 @@ def column_table(raw, enhanced, params, perm_params=None, merge_px=2.0, raw_out=
             np.full(n, raw_out["noise_global"]), np.full(n, ev["width"]),
             np.log1p(np.maximum(ez, 0)),
             sample(heat, xy) if heat is not None else np.zeros(n),
+            sample(heat_std, xy) if heat_std is not None else np.zeros(n),
         ])
     return {
         "xy": xy,

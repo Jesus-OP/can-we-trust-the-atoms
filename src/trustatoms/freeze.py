@@ -10,6 +10,8 @@ ARTEFACTS = {
     "finder_params": "configs/finder_tuned.json",
     "trust_models": "models/trust.joblib",
     "unet_heatmap": "checkpoints/unet_heatmap_s0.pt",
+    "unet_heatmap_s1": "checkpoints/unet_heatmap_s1.pt",
+    "unet_heatmap_s2": "checkpoints/unet_heatmap_s2.pt",
     "unet_denoise": "checkpoints/unet_denoise_s0.pt",
 }
 

@@ -32,7 +32,7 @@ AGNOSTIC_FEATURES = [
     "nn_rel", "n_neigh", "border", "height_raw", "noise_global", "width",
 ]
 import os
-CLASSICAL = [e for e in ["raw", "gaussian", "median", "nlm", "tv", "wavelet", "bm3d"] if e not in os.environ.get("SKIP_ENH", "").split(",")]
+CLASSICAL = [e for e in ["raw", "gaussian", "median", "nlm", "tv", "wavelet", "nlm_sigma1", "wavelet_sigma1", "bm3d_sigma1"] if e not in os.environ.get("SKIP_ENH", "").split(",")]
 
 
 def load(name, split="validation", dataset="ladder-all"):
