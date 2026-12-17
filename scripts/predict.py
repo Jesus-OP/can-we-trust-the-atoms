@@ -21,10 +21,12 @@ from trustatoms import pipeline  # noqa: E402
 from trustatoms.data import ROOT, load_split  # noqa: E402
 
 METHODS = None
+SCALED = False
 
 
-def _init(methods):
-    global METHODS
+def _init(methods, scaled=False):
+    global METHODS, SCALED
+    SCALED = scaled
     import torch
 
     torch.set_num_threads(1)
@@ -36,7 +38,12 @@ def _one(item):
     row, image, _ = item  # reference coordinates are NOT passed to any method
     out = {}
     for m in METHODS:
-        r = pipeline.run_method(m, image)
+        if SCALED and not m.startswith("starter-"):
+            from trustatoms.scale import run_scaled
+
+            r = run_scaled(m, image)
+        else:
+            r = pipeline.run_method(m, image)
         out[m] = {k: r.get(k) for k in ["xy", "confidence", "image_confidence", "sigma", "unsupported", "erased_xy", "expected_f1"]}
     return row["image_id"], out
 
@@ -48,6 +55,7 @@ def main():
     ap.add_argument("--methods", default="starter-raw,starter-gaussian,fstar,heatmap,fused")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--stride", type=int, default=1)
+    ap.add_argument("--scaled", action="store_true", help="post-freeze label-free scale normalisation (transfer data)")
     args = ap.parse_args()
     methods = args.methods.split(",")
     if not (args.dataset.startswith("ladder") and args.split == "validation"):
@@ -56,7 +64,7 @@ def main():
         check_frozen()  # held-out data: artefacts must match configs/frozen.json
     data = load_split(args.dataset, args.split)[:: args.stride]
     t0 = time.time()
-    with mp.Pool(args.workers, _init, (methods,)) as pool:
+    with mp.Pool(args.workers, _init, (methods, args.scaled)) as pool:
         res = pool.map(_one, data, chunksize=4)
     out = ROOT / "outputs" / "predictions" / f"{args.dataset}-{args.split}"
     out.mkdir(parents=True, exist_ok=True)

@@ -142,10 +142,55 @@ def variance_map(raw, floor_frac=0.1):
     return np.maximum(var, floor_frac * ref)
 
 
+TILE, MARGIN, MAX_DIRECT = 128, 16, 192
+
+
 def raw_evidence(raw, xy, s=None, var=None):
-    """Conditional evidence, CRLB and local chi-square for candidate columns on raw data."""
+    """Conditional evidence, CRLB and local chi-square for candidate columns on raw data.
+
+    Images larger than MAX_DIRECT px are processed in overlapping tiles (post-freeze
+    scalability extension; the code path for <= 192 px images is unchanged).
+    """
     raw = np.asarray(raw, float)
     xy = np.asarray(xy, float).reshape(-1, 2)
+    if max(raw.shape) > MAX_DIRECT:
+        return _tiled_evidence(raw, xy, s, var)
+    return _direct_evidence(raw, xy, s, var)
+
+
+def _tiled_evidence(raw, xy, s, var):
+    if var is None:
+        var = variance_map(raw)
+    h, w = raw.shape
+    n = len(xy)
+    z = np.zeros(n); amp = np.zeros(n); se = np.ones(n); cr = np.full(n, np.nan); chi = np.zeros(n); bg = np.zeros(n)
+    model = np.zeros_like(raw); chi_map = np.zeros_like(raw); resid = np.zeros_like(raw)
+    if s is None:  # one global width from the central tile
+        cy, cx = max(0, h // 2 - TILE // 2), max(0, w // 2 - TILE // 2)
+        sl = (slice(cy, cy + TILE), slice(cx, cx + TILE))
+        m = (xy[:, 1] >= cy) & (xy[:, 1] < cy + TILE) & (xy[:, 0] >= cx) & (xy[:, 0] < cx + TILE)
+        s = estimate_width(raw[sl], xy[m] - [cx, cy], var[sl])
+    for y0 in range(0, h, TILE):
+        for x0 in range(0, w, TILE):
+            ya, yb = max(0, y0 - MARGIN), min(h, y0 + TILE + MARGIN)
+            xa, xb = max(0, x0 - MARGIN), min(w, x0 + TILE + MARGIN)
+            inwin = (xy[:, 0] >= xa) & (xy[:, 0] < xb) & (xy[:, 1] >= ya) & (xy[:, 1] < yb)
+            core = inwin & (xy[:, 0] >= x0) & (xy[:, 0] < x0 + TILE) & (xy[:, 1] >= y0) & (xy[:, 1] < y0 + TILE)
+            sub = _direct_evidence(raw[ya:yb, xa:xb], xy[inwin] - [xa, ya], s, var[ya:yb, xa:xb])
+            keep = core[inwin]
+            idx = np.where(core)[0]
+            z[idx] = sub["z"][keep]; amp[idx] = sub["amp"][keep]; se[idx] = sub["amp_se"][keep]
+            cr[idx] = sub["crlb"][keep]; chi[idx] = sub["chi_local"][keep]; bg[idx] = sub["background"][keep]
+            cy0, cx0 = y0 - ya, x0 - xa
+            ty, tx = min(TILE, h - y0), min(TILE, w - x0)
+            model[y0:y0 + ty, x0:x0 + tx] = sub["model"][cy0:cy0 + ty, cx0:cx0 + tx]
+            chi_map[y0:y0 + ty, x0:x0 + tx] = sub["chi_map"][cy0:cy0 + ty, cx0:cx0 + tx]
+            resid[y0:y0 + ty, x0:x0 + tx] = sub["resid_map"][cy0:cy0 + ty, cx0:cx0 + tx]
+    return {"z": z, "amp": amp, "amp_se": se, "crlb": cr, "chi_local": chi, "background": bg, "width": s,
+            "resid_map": resid, "chi_map": chi_map, "model": model, "var": var}
+
+
+def _direct_evidence(raw, xy, s=None, var=None):
     if var is None:
         var = variance_map(raw)
     if s is None:
