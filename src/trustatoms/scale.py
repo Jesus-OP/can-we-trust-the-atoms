@@ -70,3 +70,95 @@ def run_scaled(method, image):
         out["erased_xy"] = to_original(r["erased_xy"], z, image.shape)
     out["zoom"] = z
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# POST-HOC (after the Wei transfer run; declared): nearest-column spacing from the 2-D
+# autocorrelation. The spectral period above measures the *unit-cell* period, which for lattices
+# with a basis (dumbbells, two sublattices, honeycomb) is 1.7-3x the nearest-column distance, so
+# resampling to an 11 px period merges neighbouring columns. Developed and checked only on a
+# procedural benchmark with known column positions (scripts/scale_benchmark.py) and on the
+# ParticleLocSeg validation split; applied once to Wei.
+# ---------------------------------------------------------------------------------------------
+TARGET_NN_PX = 11.0
+
+
+def _acf(image):
+    from scipy.ndimage import gaussian_filter
+
+    img = np.asarray(image, float)
+    img = 2.0 * np.sqrt(np.clip(img - img.min(), 0, None) + 3.0 / 8.0)  # variance-stabilise
+    h, w = img.shape
+    bg = gaussian_filter(img, max(h, w) / 16.0)  # remove slow background / thickness ramps
+    x = (img - bg) * np.outer(np.hanning(h), np.hanning(w))
+    F = np.abs(np.fft.fft2(x, s=(2 * h, 2 * w))) ** 2
+    a = np.fft.fftshift(np.real(np.fft.ifft2(F)))
+    a[h, w] = a[h, w - 1]  # drop the white-noise spike at zero lag
+    a = gaussian_filter(a, 0.8)
+    return a / a[h, w], (h, w)
+
+
+def column_spacing(image, rel=0.35, lo=2.5):
+    """Nearest-column distance (px) from the anisotropic part of the 2-D autocorrelation.
+
+    The radially averaged ACF (which contains the isotropic central peak of a single column) is
+    subtracted; what remains are the directional inter-column correlation peaks, including a
+    nearest-neighbour peak sitting on the shoulder of the central peak (dumbbells, honeycomb).
+    Among local maxima of the residual with height >= ``rel`` x the strongest, the distance of
+    the nearest symmetric pair is returned. Falls back to the spectral period if none is found.
+    """
+    from scipy.ndimage import maximum_filter
+
+    a, (h, w) = _acf(image)
+    R = int(min(h, w) / 3)
+    sub = a[h - R : h + R + 1, w - R : w + R + 1]
+    yy, xx = np.mgrid[-R : R + 1, -R : R + 1]
+    r = np.hypot(yy, xx)
+    nb = 4 * R
+    rb = np.minimum((r * 4).astype(int), nb - 1)
+    prof = np.bincount(rb.ravel(), sub.ravel(), nb) / np.maximum(np.bincount(rb.ravel(), minlength=nb), 1)
+    res = sub - prof[rb]
+    valid = (r >= lo) & (r < R - 1)
+    is_max = (res == maximum_filter(res, size=3)) & valid & (res > 0)
+    hts, rs = res[is_max], r[is_max]
+    if len(hts) == 0:
+        return dominant_period(image)
+    keep = hts >= rel * hts.max()
+    rs = np.sort(rs[keep])
+    return float(np.median(rs[:2]))
+
+
+def zoom_factor_nn(image, target=TARGET_NN_PX):
+    return float(np.clip(target / column_spacing(image), 0.05, 2.0))
+
+
+def column_spacing_peaks(image, oversample=2.0, target=TARGET_NN_PX):
+    """Nearest-column distance (px) measured where a lattice basis is resolved.
+
+    1. Resample so the spectral (unit-cell) period becomes ``oversample`` x target, which
+       resolves a basis whose nearest-column distance is >= period / (oversample * ~1.3).
+    2. Matched-filter + local-noise z-map (same recipe as the frozen finder's pass 1, with the
+       filter width scaled by ``oversample``); median nearest-neighbour distance of strong peaks.
+    3. Map back to original pixels. Falls back to the spectral period with < 6 strong peaks.
+    """
+    from scipy.ndimage import gaussian_filter, minimum_filter
+
+    from .finder import _disk, _white_noise_factor, estimate_spacing_peaks, noise_map, normalise
+
+    P = dominant_period(image)
+    z1 = float(np.clip(oversample * target / P, 0.05, 4.0))
+    img = resample(image, z1)
+    scaled = normalise(img)
+    noise, _ = noise_map(scaled)
+    s = 1.48 * oversample * 0.75
+    smooth = gaussian_filter(scaled, s)
+    filt_noise = noise * _white_noise_factor("smooth", s)
+    bg0 = minimum_filter(smooth, footprint=_disk(5.0 * oversample), mode="nearest")
+    d = estimate_spacing_peaks(smooth, (smooth - bg0) / filt_noise, nms=1.5 * oversample)
+    if d is None:
+        return P
+    return float(d / z1)
+
+
+def zoom_factor_peaks(image, target=TARGET_NN_PX):
+    return float(np.clip(target / column_spacing_peaks(image), 0.05, 2.0))

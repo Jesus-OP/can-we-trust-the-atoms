@@ -2,7 +2,7 @@
 
 *Microscopy Hackathon 3 · Challenge 1.18 · two-page summary. All numbers are produced by the
 starter's official scorer (2 px one-to-one matching; image failure = F1 < 0.8) and listed in
-`outputs/RESULTS.md`.*
+`outputs/RESULTS.md`. Code and notebook: https://github.com/Jesus-OP/can-we-trust-the-atoms*
 
 ## Question and approach
 

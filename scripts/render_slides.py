@@ -74,7 +74,7 @@ def draw(sl, i, n):
         img = mpimg.imread(sl["image"])
         top = y - 0.01
         ax = fig.add_axes([0.04, 0.05, 0.92, max(0.2, top - 0.05)])
-        ax.imshow(img)
+        ax.imshow(img, cmap="gray" if img.ndim == 2 else None, interpolation="nearest")
         ax.set_axis_off()
     fig.text(0.96, 0.02, f"{i}/{n}", fontsize=10, color=TEXT2, ha="right")
     return fig

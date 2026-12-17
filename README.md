@@ -1,6 +1,6 @@
 # Can we trust the atoms? — a raw-data trust layer for enhanced STEM column measurements
 
-**Microscopy Hackathon 3 · Challenge 1.18** (starter: [DL4EM/michack3-trustworthy-atoms](https://github.com/DL4EM/michack3-trustworthy-atoms), commit `cd3a286`)
+**Microscopy Hackathon 3 · Challenge 1.18** · Repository: https://github.com/Jesus-OP/can-we-trust-the-atoms · (starter: [DL4EM/michack3-trustworthy-atoms](https://github.com/DL4EM/michack3-trustworthy-atoms), commit `cd3a286`)
 
 > A cleaner image is not a better measurement. We re-test every atomic column reported after
 > enhancement **against the raw counts**, and turn that test into calibrated per-column

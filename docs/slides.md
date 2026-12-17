@@ -16,7 +16,11 @@ style: |
 
 Microscopy Hackathon 3 · Challenge 1.18
 
-<span class="small">ParticleLocSeg (Zenodo 10887716) · Wei benchmark (MDF 10.18126/E73H-3W6N) · starter DL4EM/michack3-trustworthy-atoms</span>
+https://github.com/Jesus-OP/can-we-trust-the-atoms
+
+<span class="small">ParticleLocSeg (Zenodo 10887716) · Wei benchmark (MDF 10.18126/E73H-3W6N)</span>
+
+![w:800](../figures/fig_hero.png)
 
 ---
 
@@ -26,7 +30,6 @@ Microscopy Hackathon 3 · Challenge 1.18
 * Image quality metrics cannot tell which measurements survived
 * Our rule: **every reported column must be supported by the raw counts**
 
-![w:1050](../figures/fig_erasure_experimental.png)
 
 ---
 
@@ -86,3 +89,6 @@ Microscopy Hackathon 3 · Challenge 1.18
 * Detection gains come from the learned detector; the trust layer supplies calibrated P(column), σ and invented/erased flags
 * Frozen, hash-checked, validation-only tuning; synthetic and experimental reported separately
 * One notebook reproduces everything: `notebooks/trustworthy_atoms.ipynb`
+* Code, notebook and results: https://github.com/Jesus-OP/can-we-trust-the-atoms
+
+![w:220](../figures/qr_repo.png)
