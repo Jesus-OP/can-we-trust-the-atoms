@@ -22,11 +22,13 @@ from trustatoms.data import ROOT, load_split  # noqa: E402
 
 METHODS = None
 SCALED = False
+ESTIMATOR = "period"
 
 
-def _init(methods, scaled=False):
-    global METHODS, SCALED
+def _init(methods, scaled=False, estimator="period"):
+    global METHODS, SCALED, ESTIMATOR
     SCALED = scaled
+    ESTIMATOR = estimator
     import torch
 
     torch.set_num_threads(1)
@@ -41,7 +43,7 @@ def _one(item):
         if SCALED and not m.startswith("starter-"):
             from trustatoms.scale import run_scaled
 
-            r = run_scaled(m, image)
+            r = run_scaled(m, image, ESTIMATOR)
         else:
             r = pipeline.run_method(m, image)
         out[m] = {k: r.get(k) for k in ["xy", "confidence", "image_confidence", "sigma", "unsupported", "erased_xy", "expected_f1"]}
@@ -56,6 +58,9 @@ def main():
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--stride", type=int, default=1)
     ap.add_argument("--scaled", action="store_true", help="post-freeze label-free scale normalisation (transfer data)")
+    ap.add_argument("--scale-estimator", default="period", choices=["period", "nn"],
+                    help="period = frozen spectral period; nn = POST-HOC nearest-column spacing (scale.column_spacing_peaks)")
+    ap.add_argument("--suffix", default="", help="appended to output method names, e.g. -nn")
     args = ap.parse_args()
     methods = args.methods.split(",")
     if not (args.dataset.startswith("ladder") and args.split == "validation"):
@@ -64,13 +69,14 @@ def main():
         check_frozen()  # held-out data: artefacts must match configs/frozen.json
     data = load_split(args.dataset, args.split)[:: args.stride]
     t0 = time.time()
-    with mp.Pool(args.workers, _init, (methods, args.scaled)) as pool:
+    with mp.Pool(args.workers, _init, (methods, args.scaled, args.scale_estimator)) as pool:
         res = pool.map(_one, data, chunksize=4)
     out = ROOT / "outputs" / "predictions" / f"{args.dataset}-{args.split}"
     out.mkdir(parents=True, exist_ok=True)
     for m in methods:
-        with (out / f"{m}.csv").open("w", newline="") as fh, (out / f"{m}.extras.csv").open("w", newline="") as fx, \
-                (out / f"{m}.erased.csv").open("w", newline="") as fe:
+        n = f"{m}{args.suffix}"
+        with (out / f"{n}.csv").open("w", newline="") as fh, (out / f"{n}.extras.csv").open("w", newline="") as fx, \
+                (out / f"{n}.erased.csv").open("w", newline="") as fe:
             w = csv.writer(fh)
             wx = csv.writer(fx)
             we = csv.writer(fe)

@@ -56,10 +56,10 @@ def to_original(xy, z, shape):
     return out
 
 
-def run_scaled(method, image):
+def run_scaled(method, image, estimator="period"):
     from . import pipeline
 
-    z = zoom_factor(image)
+    z = zoom_factor(image) if estimator == "period" else zoom_factor_peaks(image)
     small = resample(image, z)
     r = pipeline.run_method(method, small)
     out = dict(r)
@@ -132,32 +132,48 @@ def zoom_factor_nn(image, target=TARGET_NN_PX):
     return float(np.clip(target / column_spacing(image), 0.05, 2.0))
 
 
-def column_spacing_peaks(image, oversample=2.0, target=TARGET_NN_PX):
-    """Nearest-column distance (px) measured where a lattice basis is resolved.
+def column_spacing_peaks(image, max_period=33.0, z_strong=8.0, min_peaks=12):
+    """Nearest-column distance (px) from the frozen finder's strongest detections.
 
-    1. Resample so the spectral (unit-cell) period becomes ``oversample`` x target, which
-       resolves a basis whose nearest-column distance is >= period / (oversample * ~1.3).
-    2. Matched-filter + local-noise z-map (same recipe as the frozen finder's pass 1, with the
-       filter width scaled by ``oversample``); median nearest-neighbour distance of strong peaks.
-    3. Map back to original pixels. Falls back to the spectral period with < 6 strong peaks.
+    The image is never upsampled (interpolation correlates the noise and breaks the noise
+    model); it is downsampled only if the spectral (unit-cell) period exceeds ``max_period``
+    px, which still resolves a basis with nearest-column distance >= ~period/3. Frozen F*
+    parameters; median NN distance of detections with z > ``z_strong``. Falls back to the
+    spectral period when fewer than ``min_peaks`` strong detections exist.
     """
-    from scipy.ndimage import gaussian_filter, minimum_filter
+    from scipy.spatial import cKDTree
 
-    from .finder import _disk, _white_noise_factor, estimate_spacing_peaks, noise_map, normalise
+    from .finder import FinderParams, find_columns
 
     P = dominant_period(image)
-    z1 = float(np.clip(oversample * target / P, 0.05, 4.0))
+    z1 = float(min(1.0, max_period / P))
     img = resample(image, z1)
-    scaled = normalise(img)
-    noise, _ = noise_map(scaled)
-    s = 1.48 * oversample * 0.75
-    smooth = gaussian_filter(scaled, s)
-    filt_noise = noise * _white_noise_factor("smooth", s)
-    bg0 = minimum_filter(smooth, footprint=_disk(5.0 * oversample), mode="nearest")
-    d = estimate_spacing_peaks(smooth, (smooth - bg0) / filt_noise, nms=1.5 * oversample)
-    if d is None:
+    try:
+        params = _frozen_params()
+        out = find_columns(img, params)
+    except Exception:
         return P
-    return float(d / z1)
+    xy, z = out["xy"], out["z"]
+    xy = xy[z > z_strong]
+    if len(xy) < min_peaks:
+        return P
+    d = cKDTree(xy).query(xy, 2)[0][:, 1]
+    return float(np.median(d) / z1)
+
+
+_PARAMS = None
+
+
+def _frozen_params():
+    global _PARAMS
+    if _PARAMS is None:
+        import json
+
+        from .data import ROOT
+        from .finder import FinderParams
+
+        _PARAMS = FinderParams(**json.loads((ROOT / "configs" / "finder_tuned.json").read_text())["params"])
+    return _PARAMS
 
 
 def zoom_factor_peaks(image, target=TARGET_NN_PX):
