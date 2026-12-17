@@ -22,7 +22,7 @@ import numpy as np
 from trustatoms.data import ROOT, load_split, match_coordinates
 from trustatoms.denoisers import ENHANCERS
 from trustatoms.finder import FinderParams
-from trustatoms.trust import COLUMN_FEATURES, column_table
+from trustatoms.trust import COLUMN_FEATURES, column_table, heatmap_peaks
 
 PARAMS = None
 ENH = None
@@ -54,8 +54,13 @@ def _init(params, enh):
 def _one(args):
     row, image, ref = args
     f = get_enhancer(ENH)
-    enhanced = None if ENH == "raw" else f(image)
-    t = column_table(image, enhanced, PARAMS)
+    if ENH == "unet_heatmap":
+        heat = f(image)
+        pts, sc = heatmap_peaks(heat)
+        t = column_table(image, None, PARAMS, enh_points=pts, enh_scores=sc, heat=heat)
+    else:
+        enhanced = None if ENH == "raw" else f(image)
+        t = column_table(image, enhanced, PARAMS)
     xy = t["xy"]
     label = np.zeros(len(xy), bool)
     if len(xy) and len(ref):

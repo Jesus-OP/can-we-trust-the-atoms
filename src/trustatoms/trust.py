@@ -19,12 +19,12 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from .evidence import raw_evidence, variance_map
-from .finder import FinderParams, find_columns
+from .finder import FinderParams, find_columns, sample
 
 COLUMN_FEATURES = [
     "log_glrt_z", "log_finder_z_raw", "in_raw", "in_enh", "in_perm", "shift_raw_enh",
     "amp_rel", "crlb", "chi_local", "nn_rel", "n_neigh", "border", "height_raw",
-    "noise_global", "width", "log_enh_z",
+    "noise_global", "width", "log_enh_z", "heat_at",
 ]
 
 
@@ -68,7 +68,22 @@ def merge_sets(sets, radius):
     return np.asarray(merged), np.asarray(member), np.asarray(index)
 
 
-def column_table(raw, enhanced, params, perm_params=None, merge_px=2.0, raw_out=None, perm_out=None):
+def heatmap_peaks(heat, thr=0.3, min_dist=2.5):
+    """Peaks of a direct-atom-model heatmap with sub-pixel weighted-centroid refinement."""
+    from scipy.ndimage import maximum_filter
+
+    from .finder import _disk, refine_positions
+
+    m = (heat == maximum_filter(heat, footprint=_disk(min_dist))) & (heat > thr)
+    rc = np.argwhere(m)
+    if len(rc) == 0:
+        return np.empty((0, 2)), np.empty(0)
+    pos = refine_positions(np.maximum(heat, 0), rc, 1.5, 2)
+    return pos[:, ::-1].copy(), heat[rc[:, 0], rc[:, 1]]
+
+
+def column_table(raw, enhanced, params, perm_params=None, merge_px=2.0, raw_out=None, perm_out=None,
+                 enh_points=None, enh_scores=None, heat=None):
     """Candidate columns with trust features for one (raw, enhanced) pair.
 
     Returns dict(xy, features (N x F), positions per source, finder outputs, evidence).
@@ -77,7 +92,12 @@ def column_table(raw, enhanced, params, perm_params=None, merge_px=2.0, raw_out=
     perm_params = perm_params or FinderParams(**{**params.to_dict(), "z_min": 1.0, "rel_min": 0.02})
     raw_out = raw_out or find_columns(raw, params)
     perm_out = perm_out or find_columns(raw, perm_params, spacing=raw_out["spacing"])
-    enh_out = find_columns(enhanced, params, spacing=raw_out["spacing"]) if enhanced is not None else raw_out
+    if enh_points is not None:  # external detector (e.g. heatmap peaks)
+        enh_out = {"xy": np.asarray(enh_points, float).reshape(-1, 2), "z": 10 * np.asarray(enh_scores, float)}
+    elif enhanced is not None:
+        enh_out = find_columns(enhanced, params, spacing=raw_out["spacing"])
+    else:
+        enh_out = raw_out
     sets = [enh_out["xy"], raw_out["xy"], perm_out["xy"]]
     xy, member, index = merge_sets(sets, merge_px)
     n = len(xy)
@@ -121,6 +141,7 @@ def column_table(raw, enhanced, params, perm_params=None, merge_px=2.0, raw_out=
             n_neigh, np.minimum(border, 10.0), hr,
             np.full(n, raw_out["noise_global"]), np.full(n, ev["width"]),
             np.log1p(np.maximum(ez, 0)),
+            sample(heat, xy) if heat is not None else np.zeros(n),
         ])
     return {
         "xy": xy,
