@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .data import ROOT
+ROOT = Path(__file__).resolve().parents[2]  # no starter import: usable on a bare clone
 
 ARTEFACTS = {
     "finder_params": "configs/finder_tuned.json",

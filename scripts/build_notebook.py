@@ -21,7 +21,14 @@ Microscopy Hackathon 3, challenge 1.18. This notebook is the executable delivera
    with calibrated positional uncertainty and image-level confidence.
 
 Set `RUN_FULL = True` to recompute every number from scratch (several hours on 14 CPU cores).
-Synthetic and experimental results are always reported separately.""")
+Synthetic and experimental results are always reported separately.
+
+**Running on a fresh clone (Colab, Linux, macOS).** All stored results, tables and figures are in
+the repository, so the notebook runs without the data and shows them. The *live* cells (re-running
+the frozen pipeline) additionally need the starter package and the prepared data:
+`pip install -r requirements.txt`, install the starter
+(`pip install -e "external/starter/michack3-trustworthy-atoms[synthetic]"`), `pip install -e .`
+and prepare the data as in the README; otherwise they are skipped with a message.""")
 
 code("""import json, subprocess, sys
 from pathlib import Path
@@ -37,7 +44,13 @@ from trustatoms.freeze import check_frozen
 frozen = check_frozen()   # raises if any artefact differs from the frozen hashes
 print("Frozen at", frozen["frozen_at"], "commit", frozen["git_commit"][:8], "| primary method:", frozen["primary_method"])
 print("Tuning data:", frozen["tuning_data"])
-RUN_FULL = False""")
+RUN_FULL = False
+try:
+    import atoms_challenge  # noqa: F401  (starter package: needed for live scoring)
+    HAVE_DATA = (ROOT / "data" / "prepared" / "experimental").exists()
+except ImportError:
+    HAVE_DATA = False
+print("Live cells:", "enabled" if HAVE_DATA else "skipped (no starter package / prepared data) - showing stored results")""")
 
 md("""## 1. The method in one paragraph
 
@@ -60,20 +73,23 @@ md("""## 1. The method in one paragraph
 * **Primary submission (`fused`)** — keep candidates with `P > 0.5`.""")
 
 md("## 2. Live run of the frozen pipeline on the experimental images")
-code("""from trustatoms import pipeline
-from trustatoms.data import load_split
-from atoms_challenge.metrics import localization_metrics, pooled
-pipeline.load_state()
-exp = load_split("experimental", "test")
-live = {}
-for m in ["starter-raw", "starter-gaussian", "fstar", "fused"]:
-    rows = []
-    for r, im, ref in exp:   # references are used only for scoring, after prediction
-        out = pipeline.run_method(m, im)
-        rows.append(localization_metrics(out["xy"], ref, 2.0))
-    p = pooled(rows)
-    live[m] = p
-    print(f"{m:18s} F1 {p['f1']:.4f}  matched error {p['mean_error_px']:.3f} px  FP {p['fp']:3d}  FN {p['fn']:3d}")""")
+code("""if HAVE_DATA:
+    from trustatoms import pipeline
+    from trustatoms.data import load_split
+    from atoms_challenge.metrics import localization_metrics, pooled
+    pipeline.load_state()
+    exp = load_split("experimental", "test")
+    live = {}
+    for m in ["starter-raw", "starter-gaussian", "fstar", "fused"]:
+        rows = []
+        for r, im, ref in exp:   # references are used only for scoring, after prediction
+            out = pipeline.run_method(m, im)
+            rows.append(localization_metrics(out["xy"], ref, 2.0))
+        p = pooled(rows)
+        live[m] = p
+        print(f"{m:18s} F1 {p['f1']:.4f}  matched error {p['mean_error_px']:.3f} px  FP {p['fp']:3d}  FN {p['fn']:3d}")
+else:
+    print("skipped: no prepared data")""")
 
 md("""The official scorer (`atoms_challenge.run.evaluate`) applied to the CSVs written by
 `scripts/predict.py` gives the same numbers (table below).""")
@@ -146,10 +162,13 @@ for ds, rep in [("synthetic test", rep_syn), ("experimental", rep_exp)]:
 md("""## 6. Live check on a synthetic subset
 
 Two test scenes, all 12 noise variants, scored live (pooled detection and matched error).""")
-code("""syn = [d for d in load_split("ladder-all", "test", max_groups=2)]
-for m in ["starter-gaussian", "fstar", "fused"]:
-    rows = [localization_metrics(pipeline.run_method(m, im)["xy"], ref, 2.0) for r, im, ref in syn]
-    p = pooled(rows); print(f"{m:18s} F1 {p['f1']:.4f} err {p['mean_error_px']:.3f} ({len(rows)} images)")""")
+code("""if HAVE_DATA:
+    syn = [d for d in load_split("ladder-all", "test", max_groups=2)]
+    for m in ["starter-gaussian", "fstar", "fused"]:
+        rows = [localization_metrics(pipeline.run_method(m, im)["xy"], ref, 2.0) for r, im, ref in syn]
+        p = pooled(rows); print(f"{m:18s} F1 {p['f1']:.4f} err {p['mean_error_px']:.3f} ({len(rows)} images)")
+else:
+    print("skipped: no prepared data")""")
 
 md("""## 6b. Post-freeze stress tests (declared deviations, no tuning)
 
@@ -207,7 +226,7 @@ for m in ["fstar", "fstar-nn", "heatmap", "heatmap-nn", "fused", "fused-nn"]:
     print(f"{m:12s} F1 {a['f1']:.4f}  err {a['mean_error_px']:.3f}  failures {rep[m]['n_failures']}  AURC {rep[m]['aurc']:.4f}")""")
 
 md("""## 7. Recompute everything (optional)""")
-code("""if RUN_FULL:
+code("""if RUN_FULL and HAVE_DATA:
     py = sys.executable
     M = ",".join(METHODS)
     for args in [["scripts/predict.py", "--dataset", "experimental", "--split", "test", "--methods", M],
