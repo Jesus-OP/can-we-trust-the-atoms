@@ -90,7 +90,7 @@ https://github.com/Jesus-OP/can-we-trust-the-atoms
 * Detection gains come from the learned detector; the trust layer supplies calibrated P(column), σ and invented/erased flags
 * Frozen, hash-checked, validation-only tuning; synthetic and experimental reported separately
 * One notebook shows every result and re-runs the frozen pipeline live (`RUN_FULL` recomputes all)
-* Developed with an AI coding assistant (Claude Code), directed and reviewed by the author
+* Developed with an AI coding assistant (Claude Code), directed and reviewed by the team
 * Code, notebook and results: https://github.com/Jesus-OP/can-we-trust-the-atoms
 
 ![w:220](../figures/qr_repo.png)

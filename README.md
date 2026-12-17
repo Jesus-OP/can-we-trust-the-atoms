@@ -77,7 +77,7 @@ scale estimation (item 4); each is logged with before/after numbers.
    | Synthetic test | 0.209 / 0.209 px | **0.164 / 0.204 px** |
    | Experimental (no ties) | 0.186 / 0.196 px | 0.186 / 0.196 px |
    | Experimental dose ladder | 0.234 / 0.335 px | 0.227 / 0.339 px |
-   | Wei | 0.579 / 0.622 px | 0.506 / 0.597 px, but accepted failures at 25 % rise 0.125 → 0.250 (2 of 8 images) |
+   | Wei | 0.579 / 0.622 px | 0.506 / 0.597 px, but accepted failures at 25 % rise 0.125 → 0.250 (3 → 6 of 24 images) |
 
 2. **Erased-flag metric.** Flag precision depends on how many columns a method misses, so the
    audit (`scripts/evaluate.py`) now also reports *recall* (fraction of missed reference columns
@@ -134,7 +134,7 @@ the stored results; what we changed:
 4. **"Second alarm" removed**: lower σ coverage can only be measured with ground truth, so it is
    a diagnostic, not a deployable alarm.
 5. **Ablation of the image confidence** (`scripts/ablation_simple_confidence.py`): same U-Net
-   detections, image confidence = mean heatmap peak height (no trust layer).
+   detections, image confidence = mean heatmap peak height (no trust layer). Not run on Wei.
 
    | AURC (lower is better) | Synthetic test | Experimental | Low dose |
    |---|---|---|---|
@@ -146,7 +146,10 @@ the stored results; what we changed:
    Most of the ranking gain over the starter (0.0635 → 0.0002) comes from the better detector.
    The trust-layer confidence helps on synthetic data, where it was calibrated, but not on the
    real images — consistent with item 2.
-6. Comparisons now quote the **best starter variant per metric** (experimental F1 0.944 raw,
+6. Summary: reliability-versus-coverage table restored (Wei, low dose, synthetic), erasure
+   figure added, acronyms (AURC, NLM, BM3D, TV) spelled out, freeze wording made exact (parameters
+   and model files are hashed, not code).
+7. Comparisons now quote the **best starter variant per metric** (experimental F1 0.944 raw,
    error 0.26 px Gaussian; border analysis 0.980); typo "isotonic" → "isotropic"; dose-level
    headers in `RESULTS.md`; summary as a 2-page PDF with acronyms explained; slide 7 enlarged;
    "one notebook reproduces everything" reworded; use of AI declared.
@@ -246,8 +249,8 @@ figures/          all figures;  docs/  summary, video script, slides;  tests/  u
 ## Use of AI
 
 Code, experiments and documents were developed with an AI coding assistant (Claude Code,
-Anthropic) under the author's direction. Rigour rules (validation-only tuning, freezing before
-evaluation, post-hoc labelling) and all results were reviewed by the author; an external human
+Anthropic) under the team's direction. Rigour rules (validation-only tuning, freezing before
+evaluation, post-hoc labelling) and all results were reviewed by the team; an external human
 review led to the changes logged in the section "Changes after external review".
 
 ## Data, licences, attribution

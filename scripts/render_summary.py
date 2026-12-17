@@ -29,6 +29,8 @@ th, td { border-bottom: 1px solid #ddd; padding: 1.5px 6px; text-align: left; }
 th { background: #f2f4f7; }
 code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f4f4f4; padding: 0 2px; }
 em.meta { color: #555; }
+figure { margin: 5px 0; } figure img { width: 100%; }
+figcaption { font-size: 8.3pt; color: #444; margin-top: 2px; }
 """
 
 
@@ -64,6 +66,11 @@ def convert(md):
     for line in md.splitlines():
         if not line.strip():
             flush()
+        elif re.match(r"^!\[.*\]\(.+\)$", line.strip()):
+            flush()
+            cap, path = re.match(r"^!\[(.*)\]\((.+)\)$", line.strip()).groups()
+            uri = (ROOT / "docs" / path).resolve().as_uri()
+            out.append(f"<figure><img src='{uri}'><figcaption>{inline(cap)}</figcaption></figure>")
         elif line.startswith("# "):
             flush(); out.append(f"<h1>{inline(line[2:])}</h1>")
         elif line.startswith("## "):

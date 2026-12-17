@@ -37,7 +37,7 @@ the challenge's 10 000-image training archive. Our submission (**trust-fused**) 
 and raw-data candidates and keeps those with `P > 0.5`.
 
 **Rigour.** Every choice was made on the synthetic validation split (96 scenes; noise variants of
-a scene never separated). The method was then frozen — SHA-256 hashes of every file, checked by
+a scene never separated). The method was then frozen — SHA-256 hashes of the tuned parameters and all model files, checked by
 the prediction script — before the synthetic test and experimental images were scored once.
 Confidence intervals resample whole scenes. Anything decided later is labelled *post hoc*.
 
@@ -59,10 +59,10 @@ Confidence intervals resample whole scenes. Anything decided later is labelled *
   starter variant (0.944 → 0.963) while the error falls below the best one (0.26 → 0.19 px).
 * **Attribution.** Most of the detection gain comes from the learned U-Net (alone: 0.9955 /
   0.276 px on synthetic test); the trust filter adds almost nothing to F1. Its contribution is the
-  probabilities, uncertainties, flags and image ranking. An ablation (same U-Net detections, confidence = mean heatmap peak height) shows that most of the image-ranking gain is also the detector's: the trust-layer confidence ranks failures better on synthetic data (AURC 0.00029 vs 0.00043) but not on real data (experimental 0.034 vs 0.033, low dose 0.089 vs 0.087).
+  probabilities, uncertainties, flags and image ranking. An ablation (same U-Net detections, confidence = mean heatmap peak height) shows that most of the image-ranking gain is also the detector's: the trust-layer confidence ranks failures better on synthetic data (AURC 0.00029 vs 0.00043; AURC = area under the risk–coverage curve, lower means failures are ranked better) but not on real data (experimental 0.034 vs 0.033, low dose 0.089 vs 0.087; not run on Wei).
 * **F\* alone breaks at low dose**: it fails 47 of 60 thinned images, more than the starter (37).
-* **Denoisers through the same finder** do not beat F\* on raw data (synthetic F1: NLM 0.978, BM3D
-  0.981, U-Net denoiser 0.983, TV 0.964). A denoiser with a misspecified noise level erases columns
+* **Denoisers through the same finder** do not beat F\* on raw data (synthetic F1: non-local means 0.978, BM3D block-matching filter
+  0.981, U-Net denoiser 0.983, total-variation 0.964). A denoiser with a misspecified noise level erases columns
   (F1 0.751). On the 10 experimental images the well-configured denoisers barely change anything,
   so our real-data erasure example uses that misspecified denoiser on purpose.
 * **Erased columns.** With the misspecified denoiser, the flags recover 96 % of the columns it
@@ -77,6 +77,23 @@ Confidence intervals resample whole scenes. Anything decided later is labelled *
 | Trust-fused | 0.977 | 0.721 | 0.733 | 0.729 |
 | All methods (range) | 0.977–0.997 | 0.623–0.772 | 0.670–0.974 | 0.729–0.759 |
 
+**Reliability versus coverage** — share of failed images (F1 < 0.8) among those accepted when
+keeping only the most confident 25–100 %:
+
+| | 25 % | 50 % | 75 % | 100 % |
+|---|---|---|---|---|
+| Synthetic test, starter (Gaussian) | 6.9 % | 4.4 % | 3.2 % | 2.6 % |
+| Synthetic test, trust-fused | 0 % | 0 % | 0 % | 0.5 % |
+| Wei, starter (Gaussian) | 50 % | 36 % | 42 % | 56 % |
+| Wei, trust-fused | 12.5 % | 21 % | 21 % | 33 % |
+| Low dose, starter (Gaussian) | 33 % | 40 % | 49 % | 62 % |
+| Low dose, trust-fused | 0 % | 0 % | 20 % | 40 % |
+
+None of the 10 original experimental images fails, so selection cannot be tested on them. At low
+dose, the same U-Net detections with a simple peak-height confidence give the same failure rates.
+
+![Erased columns flagged on a real image. Left: raw image with reference columns. Middle: after a deliberately misspecified non-local-means denoiser, the finder (green) loses the weak columns of the particle; the trust layer flags 14 raw-supported columns as erased (blue: 13 are reference columns; red: 1 is not). Right: total-variation denoising, 1 flag.](../figures/fig_erasure_experimental.png)
+
 ## Limitations — what the data do not establish
 
 * **The flags degrade outside the calibration domain.** Invented-column AUROC drops from 0.98 on
@@ -89,11 +106,10 @@ Confidence intervals resample whole scenes. Anything decided later is labelled *
   crystals is 2–3× the column spacing, so columns merged. *Post hoc*, a column-spacing estimator
   designed on our own simulated lattices (not on Wei) and run once raises trust-fused to 0.802
   (failures 31 → 26; GaN dumbbells 0.22 → 0.76) but hurts some simple lattices (Al₂O₃ 0.88 → 0.35).
-* The 10 experimental images include no failed image, so selective use cannot be tested on real
-  data. Synthetic scenes are procedural Gaussian lattices, not dose-calibrated simulations; the
+* Synthetic scenes are procedural Gaussian lattices, not dose-calibrated simulations; the
   experimental references are approximate. No physical units are claimed.
 * **Use of AI.** Code, experiments and documents were developed with an AI coding assistant
-  (Claude Code, Anthropic) under the author's direction; design decisions, rigour rules and
-  results were reviewed by the author.
+  (Claude Code, Anthropic) under the team's direction; design decisions, rigour rules and
+  results were reviewed by the team.
 
 **Take-home:** don't trust the prettier image — trust the evidence in the raw counts.
