@@ -151,6 +151,24 @@ for m in ["starter-gaussian", "fstar", "fused"]:
     rows = [localization_metrics(pipeline.run_method(m, im)["xy"], ref, 2.0) for r, im, ref in syn]
     p = pooled(rows); print(f"{m:18s} F1 {p['f1']:.4f} err {p['mean_error_px']:.3f} ({len(rows)} images)")""")
 
+md("""## 6b. Post-freeze stress tests (declared deviations, no tuning)
+
+**Experimental dose ladder.** Each experimental image is binomially thinned to 30, 10, 3, 1 and
+0.3 % of its counts (`scripts/make_dose_ladder.py`); references are unchanged. This tests the
+frozen pipeline at low dose on real column shapes. **Wei benchmark** (94 raw images, other
+materials and magnifications): run with post-freeze scale normalisation (dominant lattice period
+resampled to the training scale) and tiled raw evidence for large images.""")
+code("""display(Markdown("### Experimental dose ladder (60 images; CI resamples source images)"))
+rep_dose = table("experimental-dose-test", ["starter-raw", "starter-gaussian", "fstar", "enh-nlm", "enh-nlm_sigma1", "enh-unet_denoise", "heatmap", "fused"])
+display(Markdown("### Wei benchmark (94 images / 64 groups)"))
+rep_wei = table("wei-experimental-test", ["starter-raw", "starter-gaussian", "fstar", "heatmap", "fused"])
+sd = ROOT / "outputs/scores/wei-experimental-test/scale_diagnostic.json"
+if sd.exists():
+    print(json.dumps(json.loads(sd.read_text()), indent=1)[:1500])""")
+md("""On Wei, the trust layer is **not** better than F\\* in F1: the scale estimate locks onto the
+wrong period for sublattice structures (GaN dumbbells, WS2, Cr2O3), which explains most failures,
+and 95 % σ-coverage drops to 0.80. The image confidence still ranks failures better (lower AURC).""")
+
 md("""## 7. Recompute everything (optional)""")
 code("""if RUN_FULL:
     py = sys.executable

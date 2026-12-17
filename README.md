@@ -12,7 +12,31 @@
 **All numbers:** [`outputs/RESULTS.md`](outputs/RESULTS.md) ·
 **Video:** [`docs/video_script.md`](docs/video_script.md), [`docs/slides.md`](docs/slides.md)
 
-<!-- RESULTS-HEADLINE -->
+## Headline results (official scorer, frozen method)
+
+| Data | Method | F1 | Matched error (px) | Image failures | AURC (oracle) |
+|---|---|---|---|---|---|
+| Synthetic test, 4848 images | Starter, Gaussian | 0.956 | 0.461 | 126 | 0.064 (0.010) |
+| | F\* (raw) | 0.980 | 0.383 | 46 | 0.0055 (0.0029) |
+| | **Trust-fused** | **0.996** | **0.275** | 23 | **0.0002** (0.0001) |
+| Experimental, 10 images | Starter, raw / Gaussian | 0.944 / 0.927 | 0.410 / 0.261 | 0 / 0 | — |
+| | **Trust-fused** | **0.963** | **0.192** | 0 | — |
+| Experimental dose ladder, 60 | Starter, Gaussian | 0.586 | 0.738 | 37 | 0.318 (0.170) |
+| (post-freeze stress test) | **Trust-fused** | **0.784** | **0.474** | 24 | **0.089** (0.085) |
+| Wei, 94 images / 64 groups | Starter, Gaussian | 0.583 | 0.762 | 53 | 0.246 (0.138) |
+| (post-freeze transfer) | F\* / Trust-fused | **0.783** / 0.767 | 0.610 / 0.656 | 31 / 31 | 0.177 / **0.149** |
+
+* Synthetic test and experimental numbers come from a single run after freezing. The dose ladder
+  (binomially thinned experimental images) and Wei transfer are post-freeze stress tests; no
+  parameter was tuned on them.
+* All 52 experimental false positives of `fused` are columns at the image border that the
+  approximate hand references leave unannotated (post-hoc border-excluded F1: 0.998 vs 0.961 for
+  the starter; secondary analysis).
+* Invented-column AUROC of the raw-evidence trust score on synthetic test: 0.977–0.997 across
+  enhancers. Erased-column flags: 91 % precision on experimental images under misspecified NLM.
+* Honest limits: on Wei, the fused pipeline does **not** beat F\* in F1 (scale estimation fails on
+  sublattice structures such as GaN dumbbells; 71 % of failures); 95 % σ-coverage drops to 0.80.
+
 
 ## What we built
 

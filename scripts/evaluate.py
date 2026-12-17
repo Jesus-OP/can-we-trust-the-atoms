@@ -82,7 +82,7 @@ def audit(dataset, split, extras_path, erased_path):
     for r in read_rows(erased_path):
         er[r["image_id"]].append(r)
     lab, conf, sig, err = [], [], [], []
-    er_tp = er_n = 0
+    er_tp = er_n = n_missed = 0
     flag_fp = flag_n = 0
     for row in rows:
         _, ref = read_sample(ds, row)
@@ -101,6 +101,7 @@ def audit(dataset, split, extras_path, erased_path):
         flag_fp += sum(int(p["unsupported"]) and not l[i] for i, p in enumerate(pr))
         # erased: does an erased candidate recover a reference column the method missed?
         missed = np.setdiff1d(np.arange(len(ref)), pairs[:, 1])
+        n_missed += len(missed)
         exy = np.array([[float(p["x"]), float(p["y"])] for p in er.get(row["image_id"], [])]).reshape(-1, 2)
         if len(exy):
             pe, _ = match_coordinates(exy, ref[missed], 2.0) if len(missed) else (np.empty((0, 2)), None)
@@ -115,6 +116,11 @@ def audit(dataset, split, extras_path, erased_path):
     out["unsupported_flag_recall"] = float(flag_fp / max((~lab).sum(), 1)) if (~lab).any() else None
     out["erased_flags"] = int(er_n)
     out["erased_flag_precision"] = float(er_tp / er_n) if er_n else None
+    # precision depends on how many columns the method misses (base rate); recall and review
+    # burden are the comparable quantities across methods
+    out["erased_flag_recall"] = float(er_tp / n_missed) if n_missed else None
+    out["erased_flags_per_image"] = float(er_n / max(len(rows), 1))
+    out["n_missed_columns"] = int(n_missed)
     m = lab & np.isfinite(err)
     if m.any():
         out["sigma_coverage"] = {str(q): float(np.mean(err[m] < sig[m] * np.sqrt(-2 * np.log(1 - q))))

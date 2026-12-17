@@ -44,7 +44,8 @@ Microscopy Hackathon 3 · Challenge 1.18
 
 ## Better detection *and* better positions
 
-<!-- SLIDE-RESULTS -->
+* Synthetic test, 4848 images: F1 0.956 → 0.980 (F\*) → **0.996** (trust-fused); error 0.46 → 0.38 → **0.28 px**; failures 126 → 46 → **23**
+* Experimental, 10 images: F1 0.927 → **0.963**, error 0.26 → **0.19 px** (all FPs are unannotated border columns)
 
 ![w:1100](../figures/fig_enhancers_synthetic.png)
 
@@ -75,6 +76,7 @@ Microscopy Hackathon 3 · Challenge 1.18
 
 * All 52 experimental "false positives" are edge-cut columns the references do not annotate
 * Elongated support columns raise the local χ² → flagged for review
+* Wei benchmark (post-freeze): trust-fused 0.767 vs F\* 0.783 — lattice-scale estimate fails on dumbbell sublattices
 
 ---
 

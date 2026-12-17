@@ -22,7 +22,9 @@ W, H = 13.333, 7.5
 
 def clean(s):
     s = re.sub(r"<[^>]+>", "", s)
-    s = s.replace("**", "").replace("\\*", "*").replace("`", "")
+    s = s.replace("**", "").replace("`", "")
+    s = re.sub(r"(?<![\\\w])\*(\S[^*]*?)\*", r"\1", s)  # *emphasis*
+    s = s.replace("\\*", "*")
     return s.strip()
 
 
