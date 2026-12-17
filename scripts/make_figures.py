@@ -144,7 +144,7 @@ def fig_overlay(ds_name="experimental", split="test", image_ids=None, tag="exper
     pipeline.load_state()
     data = {r["image_id"]: (r, im, xy) for r, im, xy in load_split(ds_name, split)}
     ids = image_ids or sorted(data)[:2]
-    fig, axes = plt.subplots(len(ids), 4, figsize=(15, 3.9 * len(ids)), squeeze=False)
+    fig, axes = plt.subplots(len(ids), 4, figsize=(15, 4.7 * len(ids)), squeeze=False)
     from atoms_challenge.metrics import match_coordinates
 
     for row, iid in zip(axes, ids):
@@ -158,9 +158,9 @@ def fig_overlay(ds_name="experimental", split="test", image_ids=None, tag="exper
         tp[pairs[:, 0]] = True
         fn = np.setdiff1d(np.arange(len(ref)), pairs[:, 1])
         row[0].imshow(im, cmap="gray")
-        row[0].set_title(f"Raw  ({iid[-22:]})")
+        row[0].set_title(f"Raw\n{iid.replace('particlelocseg-', '')}")
         row[1].imshow(den, cmap="gray")
-        row[1].set_title("U-Net denoised (for visual reference)")
+        row[1].set_title("U-Net denoised\n(visual reference only)")
         row[2].imshow(im, cmap="gray")
         row[2].scatter(ref[:, 0], ref[:, 1], s=50, facecolors="none", edgecolors=SERIES[3], lw=0.9, label="reference")
         row[2].scatter(xy[tp, 0], xy[tp, 1], s=9, c=SERIES[2], label="prediction, matched")
@@ -168,7 +168,7 @@ def fig_overlay(ds_name="experimental", split="test", image_ids=None, tag="exper
         row[2].scatter(ref[fn, 0], ref[fn, 1], s=60, marker="s", facecolors="none", edgecolors=SERIES[4], lw=1.1, label="missed reference (FN)")
         m = res["metrics"] if "metrics" in res else None
         f1 = 2 * tp.sum() / max(2 * tp.sum() + (~tp).sum() + len(fn), 1)
-        row[2].set_title(f"Trust-fused vs reference: F1={f1:.3f}, conf={res['image_confidence']:.2f}")
+        row[2].set_title(f"Trust-fused vs reference\nF1 = {f1:.3f}, image confidence = {res['image_confidence']:.2f}")
         # unreliable regions: raw-data residual chi map + flags
         chi = t["evidence"]["chi_map"]
         row[3].imshow(im, cmap="gray")
@@ -181,14 +181,53 @@ def fig_overlay(ds_name="experimental", split="test", image_ids=None, tag="exper
             row[3].scatter(res["erased_xy"][:, 0], res["erased_xy"][:, 1], s=50, marker="D", facecolors="none",
                            edgecolors=SERIES[0], lw=1.2, label="raw-supported, not reported (erased?)")
         sig = res["sigma"]
-        row[3].set_title(f"Trust map: log10 local χ² of raw residual; median σ={np.median(sig):.2f}px")
+        row[3].set_title(f"Trust map: log10 local χ² (raw residual)\nmedian positional σ = {np.median(sig):.2f} px")
         plt.colorbar(hm, ax=row[3], fraction=0.046, pad=0.02)
         for a in row:
             a.set_axis_off()
-        row[2].legend(fontsize=6, loc="lower left")
-        row[3].legend(fontsize=6, loc="lower left")
+        row[2].legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2)
+        row[3].legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=1)
     fig.tight_layout()
     fig.savefig(FIG / f"fig_overlay_{tag}.png")
+    plt.close(fig)
+
+
+def fig_erasure(ds_name="experimental", split="test", image_id=None, enhancers=("nlm_sigma1", "tv"), tag="experimental"):
+    """Columns erased by an enhancer, recovered as 'raw-supported but not reported' flags."""
+    from atoms_challenge.metrics import match_coordinates
+
+    from trustatoms import pipeline
+
+    pipeline.load_state()
+    data = {r["image_id"]: (r, im, xy) for r, im, xy in load_split(ds_name, split)}
+    iid = image_id or sorted(data)[0]
+    r, im, ref = data[iid]
+    fig, axes = plt.subplots(1, 1 + len(enhancers), figsize=(5 * (1 + len(enhancers)), 5.2))
+    axes[0].imshow(im, cmap="gray")
+    axes[0].scatter(ref[:, 0], ref[:, 1], s=40, facecolors="none", edgecolors=SERIES[3], lw=0.8, label="reference")
+    axes[0].set_title(f"Raw + reference\n{iid.replace('particlelocseg-', '')}")
+    axes[0].legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.01))
+    for ax, e in zip(axes[1:], enhancers):
+        res = pipeline.run_method("enh-" + e, im)
+        ax.imshow(res["enhanced"], cmap="gray")
+        xy = res["xy"]
+        ex = res["erased_xy"]
+        ax.scatter(xy[:, 0], xy[:, 1], s=9, c=SERIES[2], label=f"F* on enhanced ({len(xy)})")
+        if len(ex):
+            pe, _ = match_coordinates(ex, ref, 2.0)
+            ok = np.zeros(len(ex), bool)
+            ok[pe[:, 0]] = True
+            ax.scatter(ex[ok, 0], ex[ok, 1], s=55, marker="D", facecolors="none", edgecolors=SERIES[0], lw=1.3,
+                       label=f"flagged erased, is a reference column ({ok.sum()})")
+            ax.scatter(ex[~ok, 0], ex[~ok, 1], s=55, marker="D", facecolors="none", edgecolors=SERIES[7], lw=1.3,
+                       label=f"flagged erased, no reference ({(~ok).sum()})")
+        lab = METHOD_LABEL.get("enh-" + e, "F* + " + e).replace("_sigma1", " (σ=1, misspecified)")
+        ax.set_title(f"{lab}\nimage confidence {res['image_confidence']:.2f}")
+        ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=1)
+    for a in axes:
+        a.set_axis_off()
+    fig.tight_layout()
+    fig.savefig(FIG / f"fig_erasure_{tag}.png")
     plt.close(fig)
 
 
@@ -206,6 +245,8 @@ def main():
         fig_selective()
     if "audit" in w:
         fig_audit()
+    if "erasure" in w:
+        fig_erasure(image_id=args.overlay_ids.split(",")[0] if args.overlay_ids else None)
     if "overlay" in w:
         fig_overlay(image_ids=args.overlay_ids.split(",") if args.overlay_ids else None)
 
