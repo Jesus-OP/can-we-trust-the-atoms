@@ -7,7 +7,13 @@ Two ways to provide the audio (e.g. from ElevenLabs, see docs/video_script.md):
       clips named slide_01.mp3 ... slide_08.mp3 (any format ffmpeg reads). Leading/trailing
       silence is trimmed and exactly --gap seconds are inserted between slides.
 
-  one file generated from docs/elevenlabs/full_with_breaks.txt:
+  one file, ANY model (e.g. Eleven v4), generated from docs/elevenlabs/full_plain.txt:
+      python scripts/build_video.py --audio narration.mp3 --align
+      the audio is transcribed locally with Whisper (faster-whisper, word timestamps), matched
+      to docs/narration.md, cut at the quietest point between the last word of one slide and
+      the first word of the next, and reassembled with exactly --gap seconds between slides.
+
+  one file generated from docs/elevenlabs/full_with_breaks.txt (models that honour <break>):
       python scripts/build_video.py --audio narration.mp3
       the slide changes are placed in the middle of the 7 longest pauses.
 
@@ -16,6 +22,8 @@ The slide changes in the middle of each pause. Output: video/can-we-trust-the-at
 """
 
 import argparse
+import difflib
+import re
 import subprocess
 import sys
 import tempfile
@@ -68,6 +76,71 @@ def pauses(x, k, rel_db=-35.0, min_s=0.35):
     return [(s + e) / 2 * n / SR for _, s, e in best]
 
 
+def norm_words(text):
+    return [w for w in (re.sub(r"[^a-z0-9]", "", t.lower()) for t in text.split()) if w]
+
+
+def align_cuts(x, path, model_name):
+    """Cut times (s) between slides, from Whisper word timestamps matched to docs/narration.md."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import make_narration
+    from faster_whisper import WhisperModel
+
+    slides = [t for _, t in make_narration.load()]
+    ref, first = [], []
+    for t in slides:
+        first.append(len(ref))
+        ref += norm_words(t)
+    try:
+        model = WhisperModel(model_name, device="cuda", compute_type="float16")
+        segs, _ = model.transcribe(str(path), language="en", word_timestamps=True, beam_size=5)
+        segs = list(segs)
+    except Exception as e:  # no GPU / CUDA libs: fall back to CPU
+        print(f"(Whisper on GPU failed: {type(e).__name__}; using CPU)")
+        model = WhisperModel(model_name, device="cpu", compute_type="int8")
+        segs = list(model.transcribe(str(path), language="en", word_timestamps=True, beam_size=5)[0])
+    hyp, times = [], []
+    for seg in segs:
+        for w in seg.words:
+            for t in norm_words(w.word):
+                hyp.append(t)
+                times.append((w.start, w.end))
+    sm = difflib.SequenceMatcher(None, ref, hyp, autojunk=False)
+    r2h = {}
+    for a, b, size in sm.get_matching_blocks():
+        for k in range(size):
+            r2h[a + k] = b + k
+    print(f"aligned {len(r2h)}/{len(ref)} narration words to the transcript")
+    db, n = frame_db(x)
+    cuts = []
+    for s_i in first[1:]:
+        before = [r2h[i] for i in range(s_i) if i in r2h]
+        after = [r2h[i] for i in range(s_i, len(ref)) if i in r2h]
+        if not before or not after:
+            sys.exit("alignment failed: is this the narration of docs/narration.md?")
+        lo, hi = times[before[-1]][1], times[after[0]][0]
+        if hi - lo < 0.05:  # Whisper glued the words: search a small window around them
+            lo, hi = lo - 0.25, hi + 0.25
+        f0, f1 = max(0, int(lo * SR / n)), min(len(db), int(hi * SR / n) + 1)
+        cuts.append((f0 + int(np.argmin(db[f0:f1]))) * n / SR)
+    if np.any(np.diff([0.0] + cuts) < 3.0):
+        sys.exit(f"implausible slide cuts {cuts}: check the audio follows docs/narration.md")
+    return cuts
+
+
+def assemble(clips, gap):
+    parts, t, switch = [np.zeros(int(LEAD_S * SR), np.float32)], LEAD_S, []
+    for i, c in enumerate(clips):
+        parts.append(c)
+        t += len(c) / SR
+        if i < len(clips) - 1:
+            switch.append(t + gap / 2)
+            parts.append(np.zeros(int(gap * SR), np.float32))
+            t += gap
+    parts.append(np.zeros(int(TAIL_S * SR), np.float32))
+    return np.concatenate(parts), switch
+
+
 def write_wav(path, x):
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1)
@@ -101,7 +174,10 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--audio-dir", type=Path, help="folder with slide_01.* ... slide_NN.* clips")
     g.add_argument("--audio", type=Path, help="single narration file with pauses between slides")
-    ap.add_argument("--gap", type=float, default=1.0, help="seconds of silence between slides (per-slide mode)")
+    ap.add_argument("--align", action="store_true",
+                    help="with --audio: find slide boundaries by speech recognition (works with any TTS model)")
+    ap.add_argument("--whisper-model", default="small.en")
+    ap.add_argument("--gap", type=float, default=1.0, help="seconds of silence between slides (per-slide / --align)")
     ap.add_argument("--out", type=Path, default=ROOT / "video" / "can-we-trust-the-atoms.mp4")
     args = ap.parse_args()
 
@@ -116,16 +192,14 @@ def main():
             if not found:
                 sys.exit(f"missing clip for slide {i}: expected {args.audio_dir}/slide_{i:02d}.mp3")
             clips.append(trim(decode(found[0])))
-        parts, t, switch = [np.zeros(int(LEAD_S * SR), np.float32)], LEAD_S, []
-        for i, c in enumerate(clips):
-            parts.append(c)
-            t += len(c) / SR
-            if i < n - 1:
-                switch.append(t + args.gap / 2)
-                parts.append(np.zeros(int(args.gap * SR), np.float32))
-                t += args.gap
-        parts.append(np.zeros(int(TAIL_S * SR), np.float32))
-        audio = np.concatenate(parts)
+        audio, switch = assemble(clips, args.gap)
+    elif args.align:
+        x = decode(args.audio)
+        cuts = [int(c * SR) for c in align_cuts(x, args.audio, args.whisper_model)]
+        if len(cuts) != n - 1:
+            sys.exit(f"narration has {len(cuts) + 1} slides but slides.md has {n}")
+        clips = [trim(c) for c in np.split(x, cuts)]
+        audio, switch = assemble(clips, args.gap)
     else:
         audio = trim(decode(args.audio))
         switch = [LEAD_S + s for s in pauses(audio, n - 1)]

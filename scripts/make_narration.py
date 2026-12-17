@@ -3,6 +3,8 @@
 Writes docs/elevenlabs/:
   full_with_breaks.txt  one text, slides separated by <break time="1.0s" /> (Multilingual v2 /
                         Flash / Turbo models; Eleven v3 ignores SSML breaks)
+  full_plain.txt        one text, slides separated by a blank line, no tags: for ANY model
+                        (e.g. Eleven v4); build_video.py --align finds the slide boundaries
   slide_01.txt ...      one text per slide (most robust: generate 8 clips, the build script adds
                         exactly 1 s between them)
 """
@@ -37,6 +39,7 @@ def main():
         (out / f"slide_{n:02d}.txt").write_text(text + "\n", encoding="utf-8")
     full = f'\n<break time="{GAP_S:.1f}s" />\n'.join(t for _, t in slides)
     (out / "full_with_breaks.txt").write_text(full + "\n", encoding="utf-8")
+    (out / "full_plain.txt").write_text("\n\n".join(t for _, t in slides) + "\n", encoding="utf-8")
     words = [spoken_words(t) for _, t in slides]
     total = sum(words)
     print("spoken words per slide:", words, "total", total, "| characters", len(full))

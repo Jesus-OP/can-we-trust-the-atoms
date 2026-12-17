@@ -29,37 +29,40 @@ gaps). ElevenLabs voices usually speak at 140–160 words/min, which gives 2:05�
 python scripts/make_narration.py
 ```
 
-This writes:
-* `docs/elevenlabs/slide_01.txt` … `slide_08.txt`: one clip per slide (option A);
-* `docs/elevenlabs/full_with_breaks.txt`: the whole narration with
-  `<break time="1.0s" />` between slides (option B).
+This writes to `docs/elevenlabs/`:
+* `full_plain.txt`: the whole narration, one paragraph per slide, no tags. **This is the one we
+  use** (works with any ElevenLabs model);
+* `full_with_breaks.txt`: the same text with `<break time="1.0s" />` between slides (only for
+  models that honour breaks: Multilingual v2, Flash/Turbo v2.5);
+* `slide_01.txt` … `slide_08.txt`: one clip per slide (fallback).
 
-## Step 2 — generate the voice in ElevenLabs
+## Step 2 — generate the voice in ElevenLabs (one export)
 
-* **Model:** *Eleven Multilingual v2*. The `<break>` tags only work in Multilingual v2 and
-  Flash v2/v2.5, not in Eleven v3. Option A needs no tags, so any model works there.
-* **Voice:** a calm English narrator. Speed 1.0. If the final video is longer than 2:20, use
-  speed 1.05–1.10 and regenerate.
-* **Option A (recommended):** paste each `slide_NN.txt` separately and download the clips as
-  `slide_01.mp3` … `slide_08.mp3` into one folder (e.g. `audio/`). This is the most robust option,
-  and a single slide can be regenerated without redoing the rest.
-* **Option B:** paste `full_with_breaks.txt` in one go and download a single file
-  (e.g. `audio/full.mp3`).
+* **Model:** Eleven v4 (any model works with `full_plain.txt`). **Voice:** Roger. Speed 1.0;
+  if the final video is longer than 2:20, use speed 1.05–1.10 and regenerate.
+* Paste `full_plain.txt` in one go, generate, and save the file as `audio/full.mp3`.
 
 ## Step 3 — build the video
 
 ```
-# option A: per-slide clips, exactly 1.0 s of silence between slides
-python scripts/build_video.py --audio-dir audio
-
-# option B: a single file; slides switch at the 7 longest pauses
-python scripts/build_video.py --audio audio/full.mp3
+pip install faster-whisper            # once; only needed for --align
+python scripts/build_video.py --audio audio/full.mp3 --align
 ```
 
-The output is `video/can-we-trust-the-atoms.mp4` (1920×1080, H.264 + AAC, 30 fps). The script
-prints the slide timeline and warns if the video is longer than 2:20. Each slide changes in the
-middle of the pause before its narration starts. In option B, check the printed timeline: each
-slide should last 10–24 s.
+`--align` transcribes the audio locally with Whisper (word timestamps; GPU if available, CPU
+otherwise, about one minute). It matches the words to `docs/narration.md` and cuts the audio at
+the quietest point between the last word of one slide and the first word of the next. It then
+reassembles the audio with exactly 1.0 s of silence between slides, and each slide changes in the
+middle of that silence. The output is `video/can-we-trust-the-atoms.mp4` (1920×1080, H.264 + AAC,
+30 fps). The script prints the slide timeline and warns if the video is longer than 2:20.
+
+Other modes:
+* `--audio-dir audio` with per-slide clips `slide_01.mp3` … `slide_08.mp3`;
+* `--audio audio/full.mp3` without `--align` for audio made from `full_with_breaks.txt` (the
+  slides switch at the 7 longest pauses).
+
+Dry run with a local Windows voice and no special pauses: `--align` matched 281 of 298 words,
+gave the same slide timeline as the per-slide clips (within 0.4 s), and a total of 2:11.
 
 ## Checks before uploading
 * Watch the whole video once: does each slide change when its sentence starts?
