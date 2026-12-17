@@ -33,6 +33,8 @@ METHOD_LABEL = {
     "enh-wavelet": "F* + wavelet",
     "enh-bm3d": "F* + BM3D",
     "enh-unet_denoise": "F* + U-Net denoiser",
+    "enh-nlm_sigma1": "F* + NLM (σ=1, misspecified)",
+    "enh-wavelet_sigma1": "F* + wavelet (σ=1, misspecified)",
 }
 
 
